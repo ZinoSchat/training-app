@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Flare en planche training</title>
+<style>
+/* Plan: trainingskaart. Smalle weekbalk bovenaan, daaronder een dag met oefenrijen (figuur links, dosering rechts). Kleur codeert het sessietype. */
+:root{--bg:#f2f3ef;--panel:#ffffff;--ink:#14171b;--mute:#5d636b;--line:#d9dcd5;--accent:#1f4fd8;
+--intens:#cf3f27;--volume:#1f4fd8;--herstel:#24805f;--pull:#6a5a8c;--flare:#a8660f;--rust:#8a8f96;--tint:#e9ebe5;
+--display:"Avenir Next Condensed","Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111417;--panel:#1a1e23;--ink:#eceee9;--mute:#9aa1a9;--line:#2c3239;--accent:#7fa0ff;--intens:#ff7a5f;--volume:#7fa0ff;--herstel:#5fc79c;--pull:#b3a2dc;--flare:#e3ac4c;--rust:#7b828a;--tint:#22272d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111417;--panel:#1a1e23;--ink:#eceee9;--mute:#9aa1a9;--line:#2c3239;--accent:#7fa0ff;--intens:#ff7a5f;--volume:#7fa0ff;--herstel:#5fc79c;--pull:#b3a2dc;--flare:#e3ac4c;--rust:#7b828a;--tint:#22272d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+main{max-width:980px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:30px;text-transform:uppercase}
+p{margin:0;max-width:66ch}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig .limb{stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .arm{stroke:var(--accent)}.fig .head{fill:var(--ink)}
+.fig .prop{stroke:var(--mute);stroke-width:2.5;stroke-linecap:round;fill:none}.fig .band{stroke:var(--intens);stroke-width:2.5;stroke-dasharray:4 3;fill:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:end}
+.top h1{font-size:clamp(44px,8vw,76px);text-transform:uppercase}
+.top .lead{margin-top:12px;color:var(--mute)}
+.herofig{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 8px 10px}
+.herofig svg{display:block;width:100%;height:auto}
+.herofig .cap{font:600 14px var(--body);text-align:center;color:var(--mute)}
+.level{display:flex;flex-direction:column;gap:8px}
+.level .lab{font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 10px;text-align:left;line-height:1.25}
+.seg button b{display:block;font:700 20px var(--display);text-transform:uppercase}
+.seg button span{font-size:13px;color:var(--mute)}
+.seg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media (max-width:720px){.top{grid-template-columns:1fr}.herofig{max-width:340px}.seg{grid-template-columns:1fr 1fr}}
+</style>
+<header class="top">
+  <div>
+    <h1>Flare en planche</h1>
+    <p class="lead">Vijf avondsessies in de zaal en een thuisdag met de flare naar handstand als hoofddoel en de full planche als tweede. Flares vallen nooit op de dag na zwaar planchewerk. Het planchedeel komt uit de vier video's die je stuurde, het flaredeel is mijn eigen opbouw.</p>
+  </div>
+  <div class="herofig"><div id="hero"></div><div class="cap" id="heroCap">Tuck planche</div></div>
+</header>
+
+<section class="wk" id="wk"></section>
+
+<section class="level">
+  <div class="lab">Waar sta je nu? Het schema past de holds hierop aan.</div>
+  <div class="seg" id="levels"></div>
+</section>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week button{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px;padding:8px 8px 10px;text-align:left;min-width:0}
+.week button b{display:block;font:700 22px var(--display);text-transform:uppercase}
+.week button span{display:block;font-size:12.5px;line-height:1.25;color:var(--mute);overflow-wrap:anywhere}
+.week button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);border-top-color:var(--c)}
+.week button[aria-pressed="true"] b{color:var(--bg)}.week button[aria-pressed="true"] span{color:var(--bg);opacity:.75}
+.day{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px;margin-top:10px}
+.dayhead{padding:18px 20px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.dayhead h3{font-size:34px;text-transform:uppercase}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.type{background:var(--c);border-color:var(--c);color:var(--panel)}
+.note{background:var(--tint);border-radius:4px;padding:8px 12px;font-size:14.5px}
+.ex{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:16px 20px;border-bottom:1px solid var(--line);align-items:center}
+.ex:last-child{border-bottom:0}
+.ex .figbox{background:var(--tint);border-radius:4px}
+.ex .figbox svg{display:block;width:100%;height:auto}
+.ex .figbox.none{display:flex;align-items:center;justify-content:center;aspect-ratio:200/120;color:var(--mute);font-size:13px}
+.ex .txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ex h4{margin:0;font:600 17px var(--body)}
+.ex .dose{font:700 24px var(--display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ex .cue{font-size:14.5px;color:var(--mute)}
+.ex .steps{margin:2px 0 0;padding-left:20px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.ex .steps li{max-width:60ch}
+.ex .more{font-size:14px}
+[hidden]{display:none!important}
+.startrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.startbtn{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:12px 18px;font:700 20px var(--display);text-transform:uppercase;letter-spacing:.02em}
+#train{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;flex-direction:column;gap:14px;min-height:100dvh}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.tbar button{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:14px}
+.tprog{height:6px;background:var(--tint);border-radius:3px;overflow:hidden}
+.tprog i{display:block;height:100%;background:var(--accent)}
+.tfig{background:var(--tint);border-radius:6px}
+.tfig svg{display:block;width:100%;height:auto}
+.tname{font:700 30px/1.05 var(--display);text-transform:uppercase;margin:0;text-wrap:balance}
+.tdose{font:700 46px/1 var(--display);font-variant-numeric:tabular-nums}
+.tcue{font-size:16px;color:var(--mute)}
+.tsets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tsets i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}
+.tsets i.on{background:var(--accent);border-color:var(--accent)}
+.tsets span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;margin-left:4px}
+.tact{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbtn{font:600 16px var(--body);padding:14px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-variant-numeric:tabular-nums}
+.tbtn.run{border-color:var(--intens);color:var(--intens)}
+.tnav{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:96px 1fr;gap:10px;margin-top:auto}
+.tnext{background:var(--ink);color:var(--bg);border:0;font:700 26px var(--display);text-transform:uppercase;letter-spacing:.02em;padding:18px;border-radius:8px}
+.tnext.ready{background:var(--accent);color:#fff}
+.part{padding:12px 20px;background:var(--tint);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.part h4{margin:0;font:700 22px var(--display);text-transform:uppercase}
+.part p{font-size:14.5px}
+.wk{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.wk b{font:700 28px/1 var(--display);text-transform:uppercase}
+.wk p{font-size:14.5px;color:var(--mute)}
+.wkrow{display:flex;flex-wrap:wrap;gap:8px}
+.wkrow button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:14px}
+.base{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.figcap{font:600 12.5px var(--body);text-align:center;padding:0 6px 8px;min-height:2.6em;line-height:1.25}
+@media (max-width:720px){.week{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.week button{padding:6px 4px 8px}.week button span{display:none}.week button b{font-size:19px;text-align:center}.ex{grid-template-columns:110px 1fr;gap:12px;padding:14px 14px;align-items:start}.dayhead{padding:14px}}
+</style>
+<section>
+  <h2>De week</h2>
+  <p style="margin:6px 0 14px;color:var(--mute)">Kies een dag. Vijf avondsessies in de zaal, zaterdag thuis op de dipbars, zondag rust. Flares doe je nooit de dag na zwaar planchewerk. Op dinsdag, woensdag en vrijdag staat overdag een klein blok thuis.</p>
+  <div class="week" id="week"></div>
+  <div class="day" id="day"></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:24px;text-transform:uppercase}
+.card ol,.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.card li{max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+<section>
+  <h2>Elke sessie en elke dag</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <h3>Warming-up, 12 minuten</h3>
+      <p class="small">De routine uit de warming-upvideo van Andry Strong, voor elke planchesessie.</p>
+      <ol>
+        <li>Schouder-dislocates met band of handdoek, 15x</li>
+        <li>Tweede schouderoefening met band, 16x</li>
+        <li>Kleine armcirkels, 10 vooruit en 10 achteruit</li>
+        <li>Gestrekte arm heffen met handpalm omhoog, 20x</li>
+        <li>Scapula protractie en retractie, armen vooruit, 10x</li>
+        <li>In spreidzit: zijwaarts reiken 20x, armen zijwaarts heffen 20x</li>
+        <li>Polsen: cirkels 10 per kant, daarna handen op de grond en 6 tellen langzaam naar voren leunen, 6x</li>
+        <li>Polsrocks op de knieën: vingers 45 graden naar buiten 10x, vingers naar achteren 10x</li>
+        <li>Langzame push-ups, 10x</li>
+      </ol>
+      <p class="small">Sluit elke planchesessie af met 10 minuten rekken van polsen, onderarmen en schouders.</p>
+    </div>
+    <div class="card">
+      <h3>Dagelijkse planche leans</h3>
+      <div class="ex" style="padding:0;border:0;grid-template-columns:130px 1fr"><div class="figbox" data-anim="lean"></div><div class="txt"><div class="dose">3 tot 5 x 5-10 s</div><div class="cue">Zo ver leunen dat je het maar 5 tot 10 seconden houdt.</div></div></div>
+      <ul>
+        <li>Verspreid over de dag, of achter elkaar met 5 tot 8 minuten rust.</li>
+        <li>Duw jezelf zo hoog mogelijk van de grond. Verlies je de protractie, dan leun je te ver.</li>
+        <li>Leans van 20 of 30 seconden zijn te licht om iets te doen.</li>
+      </ul>
+      <p class="note">Ze staan op maandag, woensdag en donderdag. Op de flaredagen doe je ze na het flarewerk. Blijven polsen en bicepspezen vier weken rustig, breid dan uit naar alle dagen behalve zondag.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Techniek: zes punten</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <ol>
+        <li><b>Handen.</b> Parallettes iets breder dan schouderbreedte, onderarm recht boven de stang, volle grip met duim. Op de vloer: handen 45 graden naar buiten, vingers gespreid.</li>
+        <li><b>Ellebogen.</b> Altijd gestrekt, elleboogholte 45 graden naar voren gedraaid.</li>
+        <li><b>Schouders.</b> Omlaag gedrukt, nooit opgetrokken, en naar buiten gedraaid.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <ol start="4">
+        <li><b>Protractie.</b> Schouderbladen naar voren en uit elkaar rond de ribbenkast, rug recht.</li>
+        <li><b>Borst naar binnen.</b> Alsof je iemand omhelst. Dat houdt de protractie vast.</li>
+        <li><b>Bekken en core.</b> Bekken achterover gekanteld, buik en billen aan. Een korter lichaam is makkelijker te houden.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Flare naar handstand</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <h3>Wat jou nu tegenhoudt</h3>
+      <p>Kracht en uithoudingsvermogen heb je: tien cirkels, airflares, een 90 degree hold. Wat ontbreekt is heuphoogte. Dit is wat de bronnen daarover zeggen, vooral Matthew Sparks, oud-bboy en nationaal turncoach van Canada.</p>
+      <ul>
+        <li><b>Hoogte achter komt van je beendrive.</b> Je bovenste been zijwaarts naar je oor drijven en daar een moment vasthouden met actieve flexibiliteit. Dat remt de cirkel af en tilt je rug.</li>
+        <li><b>Voorkant strekken, niet inknikken.</b> Te hoog voor betekent te laag achter. Schilder de cirkel zo groot mogelijk.</li>
+        <li><b>De achterkant is een straddle planche.</b> Je komt in voorsteun aan in een hoge planche met wijde benen. Je planchewerk telt hier dus dubbel.</li>
+        <li><b>Naar handstand ga je via de zijkant.</b> Met een achterwaartse pirouette: je hand reikt onder je lichaam door terwijl je naar achteren draait.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Regels voor het flarewerk</h3>
+      <ul>
+        <li>Flares altijd uitgerust, aan het begin van de sessie.</li>
+        <li>Hoogte en aantal train je allebei. Maandag korte sets op hoogte, donderdag capaciteit richting 20 cirkels. Turncoaches bouwen eerst volume op en dan hoogte.</li>
+        <li>Flares staan op twee dagen, nooit de dag na zwaar planchewerk: maandag hoogte, donderdag ingangen, pers en capaciteit. Airflares staan op maandag, donderdag en vrijdag.</li>
+        <li>Voelen je flares slecht op een dag: sla de cirkels over en doe alleen de vier conditioneringsoefeningen van maandag. Dat is het advies uit de flare-video.</li>
+        <li>Protesteren je polsen, dan vervalt eerst de airflare-combinatie op donderdag, daarna de flares met handen verhoogd op maandag.</li>
+        <li>Compressie mag elke dag behalve zondag: 2 x 10 zittende straddle leg lifts, los van de sessie. Het kost je polsen niets.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Airflare</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <h3>Wat de bronnen zeggen</h3>
+      <ul>
+        <li><b>Heupen hoog, boven je schouder.</b> Zakken ze, dan verlies je de vaart voor de tweede.</li>
+        <li><b>Armen sneller dan benen.</b> Je werparm moet op de grond zijn voordat je benen omlaag komen.</li>
+        <li><b>Gooi langs je heuplijn.</b> Van bovenaf gezien gaat je arm naar je heup toe en eroverheen, niet in een rechte lijn opzij. Dat houdt je in een cirkel.</li>
+        <li><b>Eerst leunen, dan gooien.</b> Laat je schouder net buiten je pols vallen voor de worp, zoals je achterover zit voor een flikflak. De weg wordt korter en je vangarm krijgt minder gewicht.</li>
+        <li><b>Armen op slot.</b> Een elleboog die inzakt breekt de draai.</li>
+        <li><b>Heupen opzij uitdraaien</b> vanuit de handstand. Een turncoach noemt dat het belangrijkste punt om ze aan elkaar te koppelen.</li>
+        <li><b>Pers naar handstand helpt.</b> Dezelfde coach zegt dat perskracht de overgang van flare naar airflare versnelt. Dat werk staat al in je schema.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Regels voor het airflarewerk</h3>
+      <ul>
+        <li>Drie keer per week: maandag na de rustdag, donderdag het volledige blok met de drills, vrijdag kort aan het begin van de avond. Nooit op de dag na zwaar planchewerk.</li>
+        <li>Richtlijn per avond, alle pogingen samen: maandag 15, donderdag 20, vrijdag 12. Blessures bij breakers komen vooral van te veel harde herhalingen achter elkaar.</li>
+        <li>Rek borst en schouders voor je begint, bijvoorbeeld met een band.</li>
+        <li>Pijn in pols of schouder bij het opvangen: stop het blok en ga door met het perswerk.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Sturen op voortgang</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <h3>Wanneer ga je omhoog</h3>
+      <ul>
+        <li>Lukt de volgende progressie op dinsdag 3 seconden zonder band, zet dan je niveau bovenaan een stap hoger.</li>
+        <li>Noteer elke dinsdag de dunste band waarmee je 6 seconden full planche houdt. Dat is je meetlat.</li>
+        <li>Flare: film elke maandag één set van opzij en vergelijk je heuphoogte met de week ervoor.</li>
+        <li>Twee dinsdagen achter elkaar geen verbetering: vervang de volgende intense sessie door een volumesessie. Je reikt dan naar iets waar je nog niet aan toe bent.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Wanneer rem je af</h3>
+      <ul>
+        <li>Pijn in onderarm, pols of de binnenkant van de elleboog: stop de sessie en sla de leans twee dagen over.</li>
+        <li>Elke vierde week is een lichte week: alle sets gehalveerd, zelfde oefeningen. Het schema is vol, dus deze week sla je niet over.</li>
+        <li>Knijp je hard in de stangen tijdens het leunen, dan compenseren je onderarmen voor je schouders. Leun minder ver.</li>
+        <li>Basis nog niet op orde (12 strikte pull-ups, 20 dips, 30 push-ups)? Bouw die eerst 4 tot 8 weken op.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Waar de video's botsen</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card">
+      <ul>
+        <li><b>Frequentie.</b> Andry Strong: beginners maximaal 2x per week en 20 sets in totaal. Anton: 3 tot 6x per week. Dit schema heeft 2 zware planchedagen, dinsdag en vrijdag, plus licht planchewerk op woensdag.</li>
+        <li><b>Tot falen of niet.</b> We Get Better traint elke set tot falen. Anton zegt dat de meeste mensen daardoor vastlopen. Ik volg Anton: alleen dinsdag gaat tot het uiterste.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li><b>Progressies.</b> We Get Better slaat tuck en advanced tuck over en traint direct de full planche-hoek met band en halterstang. Andry bouwt klassiek op. Het schema doet beide: banded full planche plus je eigen progressie zonder band.</li>
+        <li><b>Niet uit de video's.</b> Ringen, dip bars, plyometrie, trekwerk, benen en al het flarewerk komen in de video's niet of nauwelijks voor. Die oefeningen heb ik zelf toegevoegd en staan gemerkt als Aanvulling.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Bronnen</h2>
+  <div class="card" style="margin-top:14px">
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=QbZBnJQrxv8">Anton, The Only Planche Guide You'll Ever Need</a>: drie sessietypes, intensiteitszones, dagelijkse leans.</li>
+      <li><a href="https://www.youtube.com/watch?v=LgPG0MZPI84">Andry Strong, How to Do Planche in 2026</a>: techniekpunten, vijf basisoefeningen, blessurepreventie.</li>
+      <li><a href="https://www.youtube.com/watch?v=xtV4IO8gHQc">Andry Strong, The Best Warm Up Routine for Planche Workouts</a>: de warming-up.</li>
+      <li><a href="https://www.youtube.com/watch?v=rtRKkxNLHkE">We Get Better, No BS Full Planche Shortcut</a>: bandtest, planche press op de bank, lean lift-offs.</li>
+    </ul>
+    <p class="small">Ik heb de gesproken tekst van de video's gelezen, niet de beelden gezien. De figuren zijn eigen schematische tekeningen, geen screenshots. Twijfel je over een uitvoering, kijk dan het fragment in de video terug.</p>
+    <p><b>Front lever en pull-ups</b></p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=rx0vr-teG7M">Doctor Yaad, The Most Comprehensive Front Lever Tutorial</a>: verticaal en horizontaal trekken in 8 tot 12 herhalingen, band om de heupen, lean met één voet, skill voor volume.</li>
+      <li><a href="https://www.youtube.com/watch?v=JbDaJ1Nwi-k">Anton, The Only Frontlever Guide You'll Ever Need</a>: negatieven en raises met pauze, advanced tuck als sleutelvorm, one-leg overslaan, lat-activatie.</li>
+    </ul>
+    <p class="small">De twee spreken elkaar op één punt tegen: Doctor Yaad laat je de schouderbladen naar elkaar trekken, Anton wil ze neutraal en omlaag. Het schema volgt Anton bij de holds en Yaad bij de rows. Doctor Yaad werkt met aparte periodes van weken voor spiergroei en voor skill; hier is dat vereenvoudigd tot een skilldag, een volumedag en een dynamische dag per week.</p>
+    <p><b>Airflare</b></p>
+    <ul>
+      <li><a href="https://bboydojo.com/breakdance/how-to-airflare-in-breakdance-in-4-steps/">BBoy Dojo, How to Airflare in Breakdance in 4 Steps</a>: voorwaarden, de vier stappen, de krabstand-drill en de tips voor meerdere achter elkaar.</li>
+      <li><a href="https://www.gymnasticbodies.com/forum/topic/14298-my-airflare-thread">GymnasticBodies forum, My Airflare thread</a>: heupen uitdraaien, koppelen.</li>
+      <li><a href="https://theatreartlife.com/?p=23969">TheatreArtLife, polsblessures bij breakers</a>: overbelasting door te veel herhalingen.</li>
+    </ul>
+    <ul>
+      <li><a href="https://www.youtube.com/shorts/6dYSMpRCA0s">Handstand Daddy, Tips to unlock Airflare</a>: lean en worp met één voet op de grond, gooien langs de heuplijn.</li>
+      <li><a href="https://www.youtube.com/shorts/oqNC7ChQIUI">Airflare drills, deel 2</a>: shoulder bump, leg swing en reach, supported one arm, straddle swings.</li>
+      <li><a href="https://www.youtube.com/shorts/hRQC4nwVCN0">Handstand Daddy, Struggling With Flares? Try These Drills</a>: de vier conditioneringsoefeningen op maandag.</li>
+      <li><a href="https://www.youtube.com/shorts/6pLmzam0brQ">Handstand Daddy, Increase your powermove control</a>: de tien oefeningen op zaterdag.</li>
+    </ul>
+    <p class="small">Deze vier video's heb ik in beeld bekeken, aan de hand van stilstaande beelden. De namen komen uit de video's; de uitvoering heb ik uit de beelden afgeleid, en sets en herhalingen zijn mijn dosering. De figuren bij deze oefeningen zijn benaderingen: gebruik de videolink bij de oefening als je twijfelt.</p>
+    <p><b>Flare en handstand</b></p>
+    <ul>
+      <li><a href="https://www.oocities.org/healthandmoves/moves-health-flare.htm">Matthew Sparks, The Flare: The True How To</a>: techniek, hoogte achter, drills voor flare naar handstand, spindle.</li>
+      <li><a href="http://www.teoriya.ru/ru/node/7699">Lukina e.a., Flair: technique of execution and training method</a>: voorbereidende oefeningen.</li>
+      <li><a href="https://breakdancingninja.com/proto/how-to-flare/">Breakdancing Ninja, How to Flare</a>: skin the cat, L-hold, krachtnormen.</li>
+      <li><a href="http://www.drillsandskills.com/skills/pig/">Drills and Skills, Pommel Horse</a> en turnforums: volume, niet inknikken, planche als basis.</li>
+      <li><a href="https://commons.nmu.edu/isbs/vol36/iss1/149/">Fujihara en Kobayashi, amplitude bij cirkels</a>: turners halen gemiddeld 46 cirkels.</li>
+    </ul>
+    <p class="small">Dit is coachkennis, geen getest trainingsonderzoek. Sets en herhalingen zijn mijn eigen dosering; geen van deze bronnen geeft een weekprogramma.</p>
+  </div>
+</section>
+
+</main>
+<section id="train" hidden></section>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function P(a){var r={n:[a[0],a[1]],s:[a[2],a[3]],h:[a[4],a[5]],p:[a[6],a[7]],k:[a[8],a[9]],f:[a[10],a[11]],e:(a.length>12&&a[12]!=null)?[a[12],a[13]]:[(a[2]+a[4])/2,(a[3]+a[5])/2]};if(a.length>14){r.k2=[a[14],a[15]];r.f2=[a[16],a[17]];r.h2=[a[18],a[19]];}return r;}
+var LEAN=[148,62,137,69,120,100,101,76,75,86,51,97];
+var LEAN0=[135,58,124,65,120,100,92,70,70,84,51,97];
+var PPB=[147,84,136,90,120,100,101,90,75,93,51,98,112,82];
+var TUCK=[135,51,124,56,112,88,92,56,108,70,92,76];
+var ADV=[136,52,125,57,112,88,91,57,100,78,78,70];
+var STR=[137,53,126,58,112,88,92,58,70,58,54,58];
+var FULL=[138,53,127,58,112,88,93,58,67,58,41,58];
+var DIPA=[102,10,100,20,100,56,98,54,106,74,90,86];
+var A={
+ scap:{p:[[151,57,140,64,140,100,104,78,78,89,54,98],[151,64,140,71,140,100,104,81,78,90,54,98]],props:[["floor"]]},
+ lean:{p:[LEAN0,LEAN],props:[["floor"]]},
+ shrug:{p:[LEAN,[148,67,137,74,120,100,101,79,75,88,51,97]],props:[["floor"]]},
+ ppu:{p:[LEAN,PPB],props:[["floor"]]},
+ plyo:{p:[PPB,[147,53,136,60,120,90,101,68,75,80,51,96],PPB],props:[["floor"]],fast:1},
+ hollow:{p:[[145,93,134,96,170,96,100,96,74,96,48,96],[144,84,133,90,166,76,100,97,75,92,50,84]],props:[["floor"]]},
+ tuckpress:{p:[[131,63,120,68,112,100,90,72,106,84,94,100],[133,60,122,65,112,100,92,60,108,76,96,95]],props:[["floor"]]},
+ tuck:{p:[TUCK],props:[["floor"],["pbar",112,88]]},
+ adv:{p:[ADV],props:[["floor"],["pbar",112,88]]},
+ str:{p:[STR],props:[["floor"],["pbar",112,88]]},
+ full:{p:[FULL],props:[["floor"],["pbar",112,88]]},
+ prog:{p:[TUCK,ADV,STR,FULL],props:[["floor"],["pbar",112,88]],labels:["Tuck planche","Advanced tuck planche","Straddle planche","Full planche"]},
+ band:{p:[FULL],props:[["floor"],["pbar",112,88],["band"]]},
+ liftoff:{p:[LEAN,[148,62,137,69,120,100,103,70,77,71,51,72]],props:[["floor"]]},
+ bench:{p:[[58,72,70,74,70,38,104,74,130,72,156,70],[58,72,70,74,98,51,104,74,130,72,156,70]],props:[["floor"],["bench"],["barbell"]]},
+ dip:{p:[DIPA,[110,31,104,40,100,56,98,73,108,90,91,99,87,34]],props:[["floor"],["dipbar",100,56]]},
+ rto:{p:[DIPA,[104,11,102,21,102,56,99,55,107,75,91,87]],props:[["floor"],["rings"]]},
+ pull:{p:[[103,40,100,50,100,14,100,84,108,100,96,112],[106,12,101,26,100,14,100,60,108,78,96,92,113,36]],props:[["bar",100,14]]},
+ fl:{p:[[124,42,114,46,100,14,82,48,98,36,82,30]],props:[["bar",100,14]]},
+ row:{p:[[133,53,124,60,128,26,100,76,80,88,60,100],[139,44,129,50,128,26,102,70,81,85,60,100,141,42]],props:[["floor"],["rings"]]},
+ lsit:{p:[[102,40,100,50,100,84,97,82,123,82,149,82]],props:[["floor"],["pbar",100,84]]},
+ hyper:{p:[[124,103,118,94,116,84,100,66,74,70,50,74,126,86],[145,60,134,62,128,70,100,66,74,70,50,74,138,74]],props:[["floor"],["pad"]]},
+ flare:{p:[[100,40,100,50,88,100,100,80,76,70,54,56,null,null,124,70,146,56,112,100],[90,42,94,52,88,100,106,76,132,64,156,50,null,null,130,84,154,92,118,70],[100,40,100,50,88,100,100,78,74,84,50,92,null,null,126,84,150,92,112,100],[110,42,106,52,82,70,94,76,68,64,44,50,null,null,70,84,46,92,112,100]],props:[["floor"]],labels:["Voorkant: benen voor je, lang maken","Opzij: steun op één hand, been hoog","Achterkant: voorsteun, benen wijd","Andere kant: steun op de andere hand"]},
+ flarehs:{p:[[100,38,100,50,88,100,100,80,76,72,54,60,null,null,124,72,146,60,112,100],[90,42,94,52,88,100,106,76,132,66,156,54,null,null,130,84,154,92,118,70],[86,48,92,56,88,100,104,62,116,40,124,16,null,null,128,74,150,84,116,76],[92,82,94,70,88,100,98,42,104,22,108,6,null,null,122,40,142,34,102,100],[100,84,100,74,88,100,100,40,78,28,58,18,null,null,122,28,142,18,112,100]],props:[["floor"]],labels:["1. Voorkant: lang maken","2. Benen zwaaien opzij, één hand los","3. Bovenste been langs je oor omhoog","4. Vrije hand onder je door zetten","5. Gespreide handstand"]},
+ press:{p:[[116,80,114,68,110,100,96,52,92,76,90,100],[112,78,112,66,110,100,112,32,112,18,112,6]],props:[["floor"]]},
+ leglift:{p:[[92,50,92,62,108,96,90,96,116,96,142,96],[92,50,92,62,108,96,90,96,115,90,140,82]],props:[["floor"]]},
+ hlr:{p:[[103,40,100,50,100,14,100,84,108,100,96,112],[103,40,100,50,100,14,100,84,124,74,148,64]],props:[["bar",100,14]]},
+ ninety:{p:[[138,76,126,80,110,100,92,78,66,76,40,74,108,80]],props:[["floor"]]},
+ curl:{p:[[100,22,100,34,102,70,100,68,100,84,100,100,100,52],[100,22,100,34,112,38,100,68,100,84,100,100,100,52]],props:[["floor"],["barbell"]]},
+ wcurl:{p:[[98,36,96,48,123,72,90,78,116,80,116,100,104,66],[98,36,96,48,122,60,90,78,116,80,116,100,104,66]],props:[["floor"],["bench"],["barbell"]]},
+ skincat:{p:[[103,44,100,54,100,20,100,88,106,104,96,116],[104,64,100,54,100,20,96,24,84,40,96,48],[118,58,108,52,100,20,92,82,96,100,90,114],[104,64,100,54,100,20,96,24,84,40,96,48]],props:[["rings"]]},
+ sidelift:{p:[[100,20,100,32,84,60,100,66,100,84,100,100,null,null,110,82,118,98,116,60],[98,20,99,32,82,58,100,66,100,84,100,100,null,null,124,58,148,48,120,52]],props:[["floor"]],slow:1},
+ pancake:{p:[[92,50,92,62,102,74,90,96,116,96,142,96],[129,72,118,78,126,90,90,96,116,96,142,96]],props:[["floor"],["barbell"]],slow:1},
+ fold:{p:[[92,50,92,62,108,92,90,96,116,96,142,96],[129,74,118,80,140,92,90,96,116,96,142,96]],props:[["floor"]],slow:1},
+ wrist:{p:[[137,60,126,66,130,100,96,72,98,100,72,100],[152,63,141,69,130,100,100,72,98,100,72,100]],props:[["floor"]]},
+ sideswing:{p:[[86,60,92,70,80,100,118,84,134,92,150,100,null,null,136,84,152,90,104,56],[86,60,92,70,80,100,118,84,134,92,150,100,null,null,118,58,112,34,104,52]],props:[["floor"]]},
+ rearsup:{p:[[84,54,84,66,80,100,96,96,122,96,148,98],[86,54,86,66,80,100,104,76,128,84,150,98]],props:[["floor"]]},
+ kneelpl:{p:[[127,62,116,68,112,100,88,74,92,100,66,100],[137,65,126,70,112,100,92,70,70,70,54,70]],props:[["floor"]]},
+ hspir:{p:[[100,84,100,74,88,100,100,40,92,24,86,8,null,null,108,24,114,8,112,100],[106,84,105,74,98,100,105,40,97,24,91,8,null,null,113,24,119,8,118,100]],props:[["floor"]]},
+ flprog:{p:[[124,42,114,46,100,14,82,48,98,36,82,30],[124,43,114,46,100,14,82,47,88,30,70,34],[124,43,114,46,100,14,82,47,62,45,46,43],[124,43,114,46,100,14,82,47,58,47,34,47]],props:[["bar",100,14]],labels:["Tuck","Advanced tuck","Straddle","Full front lever"]},
+ flband:{p:[[124,43,114,46,100,14,82,47,58,47,34,47]],props:[["bar",100,14],["band"]]},
+ flneg:{p:[[119,48,110,44,100,14,88,22,74,8,62,2],[124,43,114,46,100,14,82,47,58,47,34,47],[103,40,100,50,100,14,100,84,100,104,100,118]],props:[["bar",100,14]],slow:1},
+ flraise:{p:[[103,40,100,50,100,14,100,84,100,104,100,118],[124,43,114,46,100,14,82,47,58,47,34,47]],props:[["bar",100,14]],slow:1},
+ flrow:{p:[[124,42,114,46,100,14,82,48,98,36,82,30],[122,26,112,30,100,14,80,32,96,20,80,14,122,38]],props:[["bar",100,14]]},
+ fllean:{p:[[134,56,124,60,128,26,92,62,66,63,42,64,null,null,80,82,74,100,128,26]],props:[["floor"],["rings"]]},
+ scappull:{p:[[103,40,100,50,100,14,100,84,108,100,96,112],[103,35,100,45,100,14,100,79,108,95,96,107]],props:[["bar",100,14]]},
+ latiso:{p:[[100,22,100,34,118,60,100,68,100,84,100,100]],props:[["floor"],["pbar",118,60]]},
+ airflare:{p:[[106,84,104,74,92,100,100,42,80,28,60,20,null,null,122,30,142,24,114,100],[84,78,90,68,92,100,104,40,124,26,146,20,null,null,118,56,138,66,74,58],[100,70,100,60,88,88,100,32,78,22,58,22,null,null,122,22,142,22,112,88],[118,78,110,68,128,58,98,40,78,26,56,20,null,null,84,56,64,66,112,100]],props:[["floor"]],labels:["1. Handstand, benen wijd","2. Op één arm, heupen boven je schouder","3. Afzetten en arm overgooien","4. Opvangen op de andere arm"]},
+ aflean:{p:[[100,84,100,74,88,100,100,40,78,28,58,18,122,28,142,18,112,100],[90,82,86,72,88,100,96,40,74,26,54,18,118,30,138,22,112,96]].map(function(a){return a.slice(0,12).concat([null,null],a.slice(12));}),props:[["floor"]],slow:1},
+ supone:{p:[[82,74,92,66,88,100,118,54,132,76,140,100,null,null,126,30,132,8,96,40],[86,78,94,68,88,100,120,52,132,76,140,100,null,null,140,32,158,22,124,96]],props:[["floor"]]},
+ bump:{p:[[96,96,104,90,92,100,122,60,140,44,156,30,null,null,138,70,158,62,116,100],[98,84,104,74,96,100,120,44,136,26,150,10,null,null,140,50,160,42,114,100]],props:[["floor"]]},
+ rearkick:{p:[[84,50,86,64,80,100,106,82,126,90,146,100,null,null,126,88,148,96,92,100],[84,50,86,64,80,100,106,80,126,90,146,100,null,null,124,56,138,30,92,100]],props:[["floor"]]},
+ frontkick:{p:[[151,57,140,64,140,100,104,78,78,89,54,98,null,null,78,86,54,94,150,96],[151,57,140,64,140,100,104,76,78,89,54,98,null,null,76,62,50,44,150,96]],props:[["floor"]]},
+ crab:{p:[[78,58,84,70,80,100,108,74,128,82,132,100,null,null,124,82,128,100,88,100],[84,56,90,68,80,100,110,70,128,82,132,100,null,null,124,82,128,100,126,62]],props:[["floor"]],fast:1},
+ squat:{p:[[100,22,100,34,126,40,100,68,100,84,100,100],[109,43,104,54,132,56,88,82,110,84,100,100]],props:[["floor"]]}
+};
+Object.keys(A).forEach(function(k){var d=A[k];d.poses=d.p.map(P);
+ if(d.poses.length===1){var q=P(d.p[0]);["n","s","p","k","f","e"].forEach(function(j){q[j]=[q[j][0],q[j][1]+2];});d.poses.push(q);}});
+
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+var live=[];
+function mount(box,key,capEl){
+ var d=A[key];if(!d)return;
+ var svg=el("svg",{viewBox:"0 0 200 120","class":"fig",role:"img","aria-label":"Figuur van de oefening"});
+ var hasFloor=false;
+ d.props.forEach(function(pr){
+  if(pr[0]==="floor"){el("line",{x1:10,y1:103,x2:190,y2:103,"class":"prop"},svg);hasFloor=true;}
+  if(pr[0]==="pbar"){el("path",{d:"M"+(pr[1]-12)+" "+(pr[2]+3)+"H"+(pr[1]+12)+"M"+(pr[1]-9)+" "+(pr[2]+3)+"V103M"+(pr[1]+9)+" "+(pr[2]+3)+"V103","class":"prop"},svg);}
+  if(pr[0]==="dipbar"){el("path",{d:"M"+(pr[1]-16)+" "+(pr[2]+3)+"H"+(pr[1]+16)+"M"+(pr[1]+16)+" "+(pr[2]+3)+"V103","class":"prop"},svg);}
+  if(pr[0]==="bar"){el("circle",{cx:pr[1],cy:pr[2],r:4,"class":"prop"},svg);el("line",{x1:pr[1],y1:0,x2:pr[1],y2:pr[2]-4,"class":"prop"},svg);}
+  if(pr[0]==="bench"){el("path",{d:"M50 80H114M60 80V103M106 80V103","class":"prop"},svg);}
+  if(pr[0]==="pad"){el("path",{d:"M92 72H108M100 72V103","class":"prop"},svg);}
+ });
+ var o={d:d,cap:capEl,last:-1};
+ d.props.forEach(function(pr){
+  if(pr[0]==="band")o.band=el("line",{"class":"band"},svg);
+  if(pr[0]==="rings"){o.strap=el("line",{"class":"prop"},svg);o.ring=el("circle",{r:6,"class":"prop"},svg);}
+ });
+ if(d.poses[0].k2){o.leg2=el("polyline",{"class":"limb"},svg);o.arm2=el("polyline",{"class":"limb arm"},svg);}o.leg=el("polyline",{"class":"limb"},svg);o.torso=el("line",{"class":"limb"},svg);
+ o.head=el("circle",{r:6.5,"class":"head"},svg);o.arm=el("polyline",{"class":"limb arm"},svg);
+ d.props.forEach(function(pr){if(pr[0]==="barbell")o.bb=el("circle",{r:5,"class":"prop"},svg);});
+ box.textContent="";box.appendChild(svg);o.svg=svg;live.push(o);draw(o,d.poses[d.poses.length-1]);if(capEl&&d.labels)capEl.textContent=d.labels[d.labels.length-1];
+}
+function f1(v){return Math.round(v*10)/10;}
+function draw(o,q){
+ o.leg.setAttribute("points",[q.p,q.k,q.f].map(function(a){return f1(a[0])+","+f1(a[1]);}).join(" "));
+ o.arm.setAttribute("points",[q.s,q.e,q.h].map(function(a){return f1(a[0])+","+f1(a[1]);}).join(" "));
+ o.torso.setAttribute("x1",f1(q.s[0]));o.torso.setAttribute("y1",f1(q.s[1]));o.torso.setAttribute("x2",f1(q.p[0]));o.torso.setAttribute("y2",f1(q.p[1]));
+ o.head.setAttribute("cx",f1(q.n[0]));o.head.setAttribute("cy",f1(q.n[1]));
+ if(o.leg2){o.leg2.setAttribute("points",[q.p,q.k2,q.f2].map(function(a){return f1(a[0])+","+f1(a[1]);}).join(" "));o.arm2.setAttribute("points",f1(q.s[0])+","+f1(q.s[1])+" "+f1(q.h2[0])+","+f1(q.h2[1]));}
+ if(o.band){o.band.setAttribute("x1",f1(q.p[0]));o.band.setAttribute("y1",0);o.band.setAttribute("x2",f1(q.p[0]));o.band.setAttribute("y2",f1(q.p[1]));}
+ if(o.strap){o.strap.setAttribute("x1",f1(q.h[0]));o.strap.setAttribute("y1",0);o.strap.setAttribute("x2",f1(q.h[0]));o.strap.setAttribute("y2",f1(q.h[1]-6));o.ring.setAttribute("cx",f1(q.h[0]));o.ring.setAttribute("cy",f1(q.h[1]));}
+ if(o.bb){o.bb.setAttribute("cx",f1(q.h[0]));o.bb.setAttribute("cy",f1(q.h[1]));}
+}
+function mix(a,b,u){var r={};for(var k in a)r[k]=[a[k][0]+(b[k][0]-a[k][0])*u,a[k][1]+(b[k][1]-a[k][1])*u];return r;}
+var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(t){
+ live=live.filter(function(o){return o.svg.isConnected;});
+ live.forEach(function(o){
+  var d=o.d,n=d.poses.length,move=d.fast?380:900,hold=d.labels?1400:(d.slow?1500:(d.fast?500:650)),seg=move+hold;
+  var i=Math.floor(t/seg)%n,loc=t%seg,u=loc<move?loc/move:1;u=u*u*(3-2*u);
+  var a=d.poses[i],b=d.poses[(i+1)%n];draw(o,mix(a,b,u));
+  if(o.cap&&d.labels){var li=u>0.5?(i+1)%n:i;if(li!==o.last){o.last=li;o.cap.textContent=d.labels[li];}}
+ });
+ requestAnimationFrame(tick);
+}
+
+var LV=[
+ {k:1,t:"Niveau 1",s:"Nog geen tuck planche",hold:"tuck planche met tenen licht op de grond",next:"tuck planche",ha:"tuckpress",na:"tuck",hd:"5 x 60% van je max",hc:"Is je maximum 10 seconden, dan houd je 6. Twee minuten rust."},
+ {k:2,t:"Niveau 2",s:"Tuck planche 5 s of meer. Jij: 15 s",hold:"tuck planche",next:"advanced tuck planche",ha:"tuck",na:"adv",hd:"5 x 9 s",hc:"Afgestemd op jouw maximum van 15 seconden op parallettes: 60% is 9 seconden. Twee minuten rust. Haal je alle vijf sets schoon, ga dan naar 10 seconden."},
+ {k:3,t:"Niveau 3",s:"Advanced tuck 5 s of meer",hold:"advanced tuck planche",next:"straddle planche",ha:"adv",na:"str",hd:"5 x 60% van je max",hc:"Is je maximum 10 seconden, dan houd je 6. Twee minuten rust."},
+ {k:4,t:"Niveau 4",s:"Straddle 3 s of meer",hold:"straddle planche",next:"full planche",ha:"str",na:"full",hd:"5 x 60% van je max",hc:"Is je maximum 10 seconden, dan houd je 6. Twee minuten rust."}
+];
+var SRC={an:"Anton",as:"Andry Strong",wg:"We Get Better",x:"Aanvulling",sp:"Matthew Sparks",ru:"Lukina e.a.",tc:"Turncoaches",bn:"Breakdancing Ninja",ya:"Doctor Yaad",bd:"BBoy Dojo",gb:"Turnforum",hd:"Handstand Daddy",ad:"Airflare drills, deel 2"};
+var KIND={i:"Isometrisch",d:"Dynamisch",p:"Plyometrisch",m:"Mobiliteit"};
+function X(name,anim,dose,kind,gear,src,cue,more){return {name:name,anim:anim,dose:dose,kind:kind,gear:gear,src:src,cue:cue,more:more};}
+var HS={steps:["Draai je flare. In de voorkant, met je benen voor je, maak je je zo lang mogelijk. Niet inknikken.","Je benen zwaaien via de zijkant naar achteren. Je steunt nu op één hand en de andere is los. Dit is het moment waarop je omhoog gaat.","Schop je bovenste been recht omhoog, langs je oor. Je heupen komen boven de schouder van je steunarm.","Zet je vrije hand niet op zijn gewone plek, maar verder door, onder je lichaam. Daardoor draait je borst een kwartslag mee en sta je boven je handen.","Je onderste been volgt omhoog. Je staat in gespreide handstand en sluit je benen."],
+ link:["Zoek voorbeelden op YouTube: flair to handstand","https://www.youtube.com/results?search_query=flair+to+handstand+gogoladze+floor"]};
+var DAYS=[
+ {d:"Di",full:"Dinsdag",c:"intens",type:"Planche intens, pull-ups en benen",short:"Planche intens",time:"110 min",zone:"Planche 90 tot 100%",
+  intro:"De dag na je flares, dus niet volledig uitgerust. Dat is een bewuste keuze: de flare gaat voor. Eerst korte, maximale planchepogingen, daarna pull-ups met gewicht, benen en onderrug.",
+  day:{title:"Thuis op de dipbars",time:"15 min",intro:"Klein en licht, zodat je energie overhoudt voor vanavond. Stop elke set ruim voor falen.",ex:[
+   X("Lat-activatie","latiso","2 x 10 s","i","Tafel of lage stang","an","Handen op een tafel of stang, armen gestrekt, en 10 seconden hard naar beneden duwen. Je voelt je lats aangaan. Zo zet je de juiste spanning klaar voor de holds."),
+   X("Front lever hold, huidige vorm","flprog","4 x 6-8 s","i","Dipbars","an","Onder de dipbars hangend, in jouw huidige vorm. Tuck en advanced tuck passen altijd; voor straddle en full moeten de bars hoog genoeg zijn. Ladder: tuck, advanced tuck, straddle, half lay, full. Sla de one-leg over. Houd je een vorm 6 tot 8 seconden schoon, begin dan met pogingen in de volgende. Armen op slot, schouders omlaag en neutraal, bekken achterover gekanteld."),
+   X("Front lever lean met één voet","fllean","3 x 8 s","i","Dipbars","ya","Lichaam gestrekt en horizontaal, één voet op de grond die zo weinig mogelijk helpt. Zelfde arm- en schouderhoek als de volledige front lever.")
+  ]},
+  ex:[
+   X("Bandtest: full planche met band","band","3 tot 4 pogingen x 6 s","i","Parallettes, band","wg","Band recht boven je heupen ophangen. Elke poging een dunnere band tot 6 seconden niet meer lukt. Film jezelf van opzij om je hoek te zien."),
+   X("Pogingen {next}, zonder band","{na}","5 x 2-5 s","i","Parallettes","an","3 minuten rust tussen de pogingen. Dit is de enige oefening van de week die tot het uiterste gaat."),
+   X("Planche press op de bank","bench","4 x 3-6","d","Bank, EZ-stang of halterstang","wg","Gestrekte armen, stang zakt richting heupen tot jouw planche-hoek, 2 tellen vasthouden, terug omhoog. Schouderbladen naar voren, voeten van de bank. Geen bank: maltese press met dumbbells of de tuck planche press van vrijdag."),
+   X("Explosieve pseudo planche push-up","plyo","3 x 4-5","p","Vloer of parallettes","x","Vanuit de lean zakken en zo hard afzetten dat je handen net loskomen. Stop zodra de snelheid afneemt."),
+   X("Dips met gewicht","dip","3 x 5","d","Dip bars","x","Zwaar genoeg dat 5 herhalingen net lukken met 1 in reserve. Onderin licht voorover leunen."),
+   X("Scapula shrugs in planche lean","shrug","2 x 8","d","Vloer","wg","In de lean alleen de schouderbladen laten zakken en weer wegduwen. Armen blijven gestrekt."),
+   X("Hangende straddle leg raises","hlr","3 x 8","d","Stang of ringen","x","Hangend beide benen gestrekt en gespreid tot boven heuphoogte tillen, 1 seconde houden. Compressiekracht zonder polsbelasting."),
+   X("Hyperextensions","hyper","3 x 12","d","Bank of hyperextensionbank","wg","Buik aanspannen, strekken tot je lichaam één lijn is. Doe je al squats of deadlifts, dan is dit minder nodig."),
+   X("Squats","squat","4 x 6-8","d","Halter of eigen gewicht","x","Benen onderhouden. Zware benen maken planche en flare wel zwaarder, dus kracht boven massa."),
+   X("Zittende straddle leg lifts","leglift","3 x 10","d","Vloer","x","Spreidzit, handen naast je knieën op de vloer, beide benen gestrekt optillen."),
+   X("L-sit","lsit","4 x 10 s","i","Parallettes","x","Schouders omlaag, benen gestrekt."),
+   X("Pull-ups met gewicht","pull","4 x 5","d","Stang of ringen","x","1 herhaling in reserve.")
+  ]},
+ {d:"Wo",full:"Woensdag",c:"herstel",type:"Actief herstel en trekken",short:"Herstel + trekken",time:"110 min",zone:"Planche 30 tot 50%",
+  intro:"Licht planchewerk om sneller te herstellen van dinsdag, daarna ringen, pull-ups, spreiding en onderarmen, en als laatste het front lever werk aan de stang. Het planchedeel hoort makkelijk te voelen; het trekwerk mag zwaar zijn.",
+  day:{title:"Thuis op de dipbars",time:"20 min",intro:"Horizontaal trekken onder de bars. Vanavond is een hersteldag, dus dit is het blok waar thuis het meeste in mag zitten.",ex:[
+   X("Tuck front lever rows","flrow","3 x 6-8","d","Dipbars","ya","In tuck front lever de borst naar de stang trekken, ellebogen tot minstens 90 graden, lichaam blijft horizontaal. De horizontale trekoefening die het meest op de front lever lijkt."),
+   X("Rows onder de dipbars","row","3 x 10","d","Dipbars","x","Lichaam als een plank, borst naar de bars, schouderbladen bewust naar achteren. Tegenwicht voor al het protractiewerk."),
+   X("Front lever hold, huidige vorm","flprog","4 x 6-8 s","i","Dipbars","an","Jouw huidige vorm. Ladder: tuck, advanced tuck, straddle, half lay, full. Sla de one-leg over. Houd je een vorm 6 tot 8 seconden schoon, begin dan met pogingen in de volgende. Armen op slot, schouders omlaag en neutraal, bekken achterover gekanteld.")
+  ]},
+  ex:[
+   X("Scapula push-up met gestrekte armen","scap","3 x 8","d","Vloer","as","Langzaam helemaal inzakken, wegduwen zo hoog als je kunt, 1 seconde boven vasthouden. Bekken achterover gekanteld."),
+   X("Lichte planche lean","lean","3 x 10 s","i","Parallettes","an","Een lean die je 25 seconden zou kunnen houden. Alleen voelen: protractie, schouders omlaag, borst naar binnen."),
+   X("Hollow body raises","hollow","3 x 10","d","Vloer","as","Eerst de buik aanspannen tot je onderrug de vloer raakt, dan benen 15 tot 20 cm en armen omhoog."),
+   X("Ring support hold, ringen naar buiten gedraaid","rto","4 x 15 s","i","Ringen","x","Armen gestrekt, handpalmen naar voren, schouders omlaag. Peesvoorbereiding voor gestrekte-armkracht met neutrale polsen."),
+   X("Skin the cat","skincat","3 x 3","d","Ringen","bn","Langzaam door naar achteren draaien tot je schouders open staan, 2 tellen hangen, terug. Opent de schouder voor de fase achter je in de flare. Stop bij trekken in de elleboogholte."),
+   X("Zittende straddle leg lifts","leglift","3 x 10","d","Vloer","x","Spreidzit, handen naast je knieën op de vloer, beide benen gestrekt optillen. Hoe verder je handen naar voren, hoe zwaarder. Goed voor je pers en straddle L; voor flarehoogte telt de zijwaartse beendrive van maandag zwaarder."),
+   X("Straddle L hold","lsit","5 x 8 s","i","Parallettes","x","Benen gespreid buiten je armen, hielen van de grond, schouders omlaag. Compressie voor je pers naar handstand. In de flare zelf strek je de voorkant juist uit."),
+   X("Actieve middle split holds","sidelift","4 x 10 s per kant","i","Muur","x","Been zijwaarts op maximale hoogte brengen, hand loslaten en op eigen kracht vasthouden."),
+   X("Pancake met gewicht","pancake","3 x 60 s","m","Schijf of dumbbell van 5 tot 10 kg","x","Spreidzit, gewicht voor je borst, met rechte rug naar voren. Na elke set 5 leg lifts om het nieuwe bereik actief te maken."),
+   X("Biceps curls","curl","3 x 10","d","Ringen of dumbbells","x","Langzaam laten zakken tot volledig gestrekt. Dit bereidt de bicepspees voor op gestrekte-armbelasting."),
+   X("Polscurls en omgekeerde polscurls","wcurl","2 x 15 elk","d","Dumbbell","x","Zwakke onderarmen noemt Andry Strong als een van de vier oorzaken van onderarmblessures."),
+   X("Pull-ups","pull","5 x 8-12","d","Ringen of stang","ya","Volledige beweging: vanuit dode hang tot kin boven de stang. Haal je alle sets 12, hang er dan gewicht aan. 2 tot 5 minuten rust. Doctor Yaad noemt 8 tot 12 het beste bereik voor spiergroei."),
+   X("Scapula pulls","scappull","3 x 8","d","Stang","ya","Hangend met gestrekte armen alleen de schouderbladen omlaag trekken en weer loslaten. De makkelijkste gestrekte-armtrekoefening."),
+   X("Front lever negatieven","flneg","4 x 2-3","d","Stang of ringen","an","Vanuit omgekeerd hangen zo langzaam mogelijk zakken, in één tempo, door de horizontale stand heen. Doe ze in de vorm waar je naartoe werkt."),
+   X("Front lever raises met pauze","flraise","4 x 3-5","d","Stang of ringen","an","Vanuit dode hang met gestrekte armen omhoog tot horizontaal en daar 1 seconde stilhouden. Zonder die pauze is de herhaling waardeloos, zegt Anton."),
+   X("Full front lever met band","flband","3 x 6-8 s","i","Stang, band","ya","Band om je heupen, recht onder je handen, niet om je voeten. Een lichtere band maakt het zwaarder.")
+  ]},
+ {d:"Ma",full:"Maandag",c:"flare",type:"Flare-techniek en mobiliteit",short:"Flare + airflare",time:"150 min",zone:"Maximale kwaliteit",
+  intro:"Je belangrijkste dag, direct na de rustdag, met het eerste airflareblok van de week. Flares op hoogte, uitgerust en in korte sets, met volledige rust ertussen.",
+  ex:[
+   X("Polsen en schouders opwarmen","wrist","8 min","m","Band","as","De polsoefeningen en de bandoefeningen uit de warming-up."),
+   X("Thomas flares op hoogte","flare","8 x 3-5 cirkels","d","Vloer","sp","Voor strekken en niet inknikken, achter je bovenste been naar je oor drijven en een moment vasthouden. Snelle handen. 2 minuten rust. De set stopt zodra de hoogte zakt."),
+   X("Enkele cirkel op maximale hoogte","flare","6 x 1","d","Vloer","x","Eén cirkel, alles op hoogte, landen en volledig herstellen. Zo train je de afzet zonder vermoeidheid."),
+   X("Flares met handen verhoogd","flare","5 x 3 cirkels","d","Parallettes of lage blokken","x","De extra ruimte onder je laat je verder doorzwaaien dan op de vloer. Zoek hier de hoogte die je straks op de grond wilt."),
+   X("Spindle-drill voor handsnelheid","flare","4 x halve spindle","d","Vloer, tape","sp","Plak een kruis van tape op de vloer. Draai tijdens de flare je lichaam tegen de cirkelrichting in en verplaats je handen per kwart naar het volgende vak. Trage handen zijn volgens Sparks een van de meest voorkomende fouten."),
+   X("Flare naar handstand, volledige poging","flarehs","6 pogingen","d","Vloer","sp","Dezelfde afzet als van flare naar airflare of naar 1990, maar je zet je tweede hand erbij en blijft staan. Film deze van opzij.",HS),
+   X("Shoulder bump","bump","3 x 5 per kant","d","Vloer","ad","Vanaf je schouder op de vloer jezelf met een korte stoot omhoog duwen naar je handen, heupen hoog. Traint het moment waarop je van schouderhoogte terug op je arm komt.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Supported one arm: lean en worp","supone","4 x 5 per kant","d","Vloer","hd","Eén hand op de vloer, één voet blijft op de grond, het andere been zwaait omhoog. Laat je schouder net buiten je pols vallen en gooi dan je vrije arm naar je heuplijn toe en eroverheen, niet recht opzij. De lean verkort de weg en verdeelt je gewicht, zodat je vangarm niet alles hoeft op te vangen.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6dYSMpRCA0s"]}),
+   X("Straddle swings in handstand","aflean","3 x 6","d","Vloer","ad","In handstand met gespreide benen van links naar rechts zwaaien en je gewicht meenemen van hand naar hand.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Leg swing en reach","airflare","4 x 4 per kant","d","Vloer","ad","Op één arm in handstand: benen zwaaien door en je vrije arm reikt over naar de vloer aan de andere kant. Dit is de worp van de airflare zonder de sprong.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Airflare, enkele op maximale hoogte","airflare","6 x 1","d","Vloer","bd","Eén airflare, zo hoog en strak mogelijk, landen en volledig herstellen. Heupen boven je schouder, armen op slot, heupen opzij uitdraaien vanuit de handstand.",{steps:["Kom in een gespreide handstand met vaart in je draairichting.","Breng je gewicht naar één arm en laat die schouder net buiten je pols vallen. Je heupen blijven hoog.","Zet af en gooi je andere arm naar je heuplijn toe en eroverheen, niet recht opzij, vóórdat je benen gaan zakken.","Vang jezelf op die arm met een gestrekte elleboog en ga direct door naar de volgende."]}),
+   X("Airflares aan één stuk","airflare","5 pogingen","d","Vloer","bd","Je haalt er nu 2. Ga elke poging voor 3. De tweede lukt alleen als je werparm op de grond is voordat je benen zakken. 2 tot 3 minuten rust."),
+   X("Zijsteun: been naar je oor","sideswing","3 x 8 per kant","d","Vloer","ru","Steun op één hand, lichaam gestrekt. Bovenste been krachtig zijwaarts omhoog zwaaien en 1 tel bovenin vasthouden. Dit is de beweging die de hoogte achter maakt."),
+   X("Achtersteun in spreidzit: heupen optillen","rearsup","3 x 8","d","Vloer","ru","Handen achter je, benen gespreid. Bekken en benen van de vloer tillen en de heupen volledig strekken, kort vasthouden. Traint het strekken in de voorkant van de flare."),
+   X("Zittende flare-cirkel, langzaam","rearsup","3 x 4 per richting","d","Vloer","hd","Op de vloer de flare in slow motion doorlopen: van voorover gevouwen met de handen voor je, via de zijkant, naar achtersteun met de handen achter je. Billen zo veel mogelijk van de grond.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/hRQC4nwVCN0"]}),
+   X("Achtersteun: been hoog schoppen","rearkick","3 x 8 per been","d","Vloer","hd","Steun op je handen achter je, heupen omhoog. Schop afwisselend één been gestrekt zo hoog mogelijk terwijl je heupen hoog blijven.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/hRQC4nwVCN0"]}),
+   X("Voorsteun op één arm: achterste been hoog","frontkick","3 x 6 per kant","d","Vloer","hd","Vanuit voorsteun op één arm leunen en het been aan de andere kant gestrekt hoog achter je opzwaaien. Dit is de beendrive die de achterkant van je flare optilt.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/hRQC4nwVCN0"]}),
+   X("Voorsteun spreidsprongen","liftoff","3 x 8","p","Vloer","hd","Handen op de vloer, benen gespreid. Spring met je heupen omhoog en land weer wijd, schouders boven je handen.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/hRQC4nwVCN0"]}),
+   X("Dagelijkse planche leans","lean","3 x 5-10 s","i","Vloer of parallettes","an","Na het flarewerk. Zo ver leunen dat je het maar 5 tot 10 seconden houdt, zo hoog mogelijk van de grond wegduwen."),
+   X("Hangende straddle leg raises","hlr","4 x 8","d","Stang of ringen","x","Hangend beide benen gestrekt en gespreid tot boven heuphoogte tillen, 1 seconde houden."),
+   X("Zijwaartse beenheffen","sidelift","3 x 8 per kant","d","Vloer of muur","x","Staand, been gestrekt zijwaarts zo hoog mogelijk tillen en 2 seconden houden. Niet zwaaien."),
+   X("Rekken: spreidstand, pancake, polsen en schouders","fold","10 min","m","Geen","as","Passief rekken pas na het actieve werk.")
+  ]},
+ {d:"Do",full:"Donderdag",c:"flare",type:"Flare naar handstand, airflare en pers",short:"Flare + airflare",time:"180 min",zone:"Maximale kwaliteit",
+  intro:"Tweede flaredag, na de hersteldag. Eerst de ingangen en flares op hoogte nu je fris bent, dan het airflareblok, dan het perswerk, en capaciteit als laatste. Maximaal 20 airflares op deze avond, alle pogingen samen.",
+  ex:[
+   X("Flare-ingang naar handstand","flarehs","8-10 pogingen","d","Vloer","sp","Dezelfde afzet als van flare naar airflare of naar 1990: je benen gaan via de zijkant omhoog. Alleen zet je nu je tweede hand erbij en blijf je staan. Het gaat om hoe hoog je heupen komen, niet of je de handstand haalt. 90 seconden rust.",HS),
+   X("Afzet met gebogen bovenste been naar handstand","flarehs","6 per kant","d","Vloer","sp","Stap 3 tot 5 zonder flare ervoor.",{steps:["Ga op de grond zitten in de houding van stap 2: steun op één hand, beide benen naar één kant.","Buig je bovenste been en zet die voet plat op de vloer.","Zet met die voet af en spring omhoog, terwijl je vrije hand onder je lichaam door naar de vloer gaat.","Kom uit in handstand. Je gestrekte been mag onderweg licht over de vloer slepen."]}),
+   X("Handstandpirouette in je flare-richting","hspir","5 x halve draai","d","Vloer","sp","Draai dezelfde kant op als je flare, van bovenaf gezien. Volgens Sparks een voorwaarde voor flare naar handstand."),
+   X("Twee cirkels en door naar handstand","flarehs","5 pogingen","d","Vloer","sp","Precies twee flares en dan de ingang uit de stappen hieronder. De pers met benen naar één kant, verderop in deze sessie, is de krachtversie van stap 3 tot 5.",HS),
+   X("Thomas flares op hoogte","flare","5 x 3-5 cirkels","d","Vloer","sp","Zelfde norm als maandag: de set stopt als de hoogte zakt."),
+   X("Handstand: gewicht wisselen en hand tikken","hspir","3 x 6 per kant","d","Vloer of muur","bd","In handstand je gewicht naar één arm brengen en met de vrije hand je schouder of heup aantikken. BBoy Dojo noemt dit een voorwaarde voor de airflare."),
+   X("Handstand lopen in een cirkel","hspir","3 x 2 rondjes","d","Vloer","bd","Loop op je handen een kleine cirkel in de draairichting van je airflare. Traint het verplaatsen van hand naar hand terwijl je draait."),
+   X("Arm overgooien vanuit krabstand","crab","3 x 8","d","Vloer","bd","Krabstand: handen achter je, heupen omhoog. Gooi je werparm zo snel mogelijk over je lichaam naar de vloer en houd je romp strak. Je armen moeten altijd sneller zijn dan je benen."),
+   X("Shoulder bump","bump","3 x 5 per kant","d","Vloer","ad","Vanaf je schouder op de vloer jezelf met een korte stoot omhoog duwen naar je handen, heupen hoog. Traint het moment waarop je van schouderhoogte terug op je arm komt.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Supported one arm: lean en worp","supone","4 x 5 per kant","d","Vloer","hd","Eén hand op de vloer, één voet blijft op de grond, het andere been zwaait omhoog. Laat je schouder net buiten je pols vallen en gooi dan je vrije arm naar je heuplijn toe en eroverheen, niet recht opzij. De lean verkort de weg en verdeelt je gewicht, zodat je vangarm niet alles hoeft op te vangen.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6dYSMpRCA0s"]}),
+   X("Straddle swings in handstand","aflean","3 x 6","d","Vloer","ad","In handstand met gespreide benen van links naar rechts zwaaien en je gewicht meenemen van hand naar hand.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Leg swing en reach","airflare","4 x 4 per kant","d","Vloer","ad","Op één arm in handstand: benen zwaaien door en je vrije arm reikt over naar de vloer aan de andere kant. Dit is de worp van de airflare zonder de sprong.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Swipes","airflare","3 x 5","d","Vloer","x","De klassieke voorloper van de airflare: zelfde draairichting en heupworp, met de voeten tussendoor aan de grond. Gebruik ze om de cirkel en de armvolgorde in te slijpen voordat je de volle airflares doet."),
+   X("Airflare, enkele op maximale hoogte","airflare","6 x 1","d","Vloer","bd","Eén airflare, zo hoog en strak mogelijk, landen en volledig herstellen. Heupen boven je schouder, armen op slot, heupen opzij uitdraaien vanuit de handstand.",{steps:["Kom in een gespreide handstand met vaart in je draairichting.","Breng je gewicht naar één arm en laat die schouder net buiten je pols vallen. Je heupen blijven hoog.","Zet af en gooi je andere arm naar je heuplijn toe en eroverheen, niet recht opzij, vóórdat je benen gaan zakken.","Vang jezelf op die arm met een gestrekte elleboog en ga direct door naar de volgende."]}),
+   X("Airflares aan één stuk","airflare","5 pogingen","d","Vloer","bd","Je haalt er nu 2. Ga elke poging voor 3. De tweede lukt alleen als je werparm op de grond is voordat je benen zakken. 2 tot 3 minuten rust."),
+   X("Flare naar airflare naar flare","flare","4-5 pogingen","d","Vloer","x","Je oude combinatie. De hoge flare vóór de airflare is precies de heuphoogte die je zoekt. Volledige rust tussen de pogingen."),
+   X("Straddle press naar handstand","press","5 x 1-3","d","Vloer of parallettes","x","Vanuit spreidstand, armen gestrekt, schouders ver over je handen leunen en de heupen omhoog persen. Lukt het nog niet schoon: voeten op een verhoging of rug naar de muur."),
+   X("Negatieve pers vanuit handstand","press","4 x 2","d","Vloer of parallettes","x","Opzwaaien naar handstand en in 5 tellen gespreid zakken naar de vloer. Dit is de omgekeerde baan van je flare naar handstand."),
+   X("Straddle L naar handstand","press","4 x 2","d","Parallettes","x","Vanuit straddle L de heupen omhoog persen zonder afzet. Zwaarder dan de pers uit stand."),
+   X("Pers naar handstand met benen naar één kant","press","4 x 2 per kant","d","Vloer","sp","Start met beide benen opzij, aan de kant van je achterwaartse fase, en pers vandaar naar handstand. Sparks noemt dit de eerste drill voor flare naar handstand."),
+   X("Flare-capaciteit","flare","3 x 8 cirkels","d","Vloer","tc","Als laatste flarewerk van de week. Sets net onder je maximum, 3 minuten rust. Elke week 1 cirkel per set erbij, met 20 aan één stuk als doel. Turncoaches beginnen pas na 20 tot 25 cirkels met specifiek hoogtewerk."),
+   X("Dagelijkse planche leans","lean","3 x 5-10 s","i","Vloer of parallettes","an","Na het flarewerk. Zo ver leunen dat je het maar 5 tot 10 seconden houdt, zo hoog mogelijk van de grond wegduwen.")
+  ]},
+ {d:"Vr",full:"Vrijdag",c:"volume",type:"Airflare en planche volume",short:"Airflare + planche",time:"160 min",zone:"50 tot 70%",
+  intro:"Je begint met een kort airflareblok nu je fris bent, daarna de planche. Laatste planchesessie van de week. Morgen alleen thuis trekken, daarna rust. Veel kwalitatieve seconden verzamelen. Elke set stopt ruim voor falen, met nette vorm. Het tweede deel is het planche- en ringenwerk dat eerst op een eigen dag stond.",
+  day:{title:"Thuis op de dipbars",time:"10 min",intro:"Alleen activeren. Vanavond is de langste sessie van de week.",ex:[
+   X("Lat-activatie","latiso","2 x 10 s","i","Tafel of lage stang","an","Zelfde als dinsdag."),
+   X("Front lever lean met één voet","fllean","3 x 8 s","i","Dipbars","ya","Zelfde als dinsdag. Lichaam gestrekt en horizontaal, één voet op de grond die zo weinig mogelijk helpt. Zelfde arm- en schouderhoek als de volledige front lever.")
+  ]},
+  ex:[
+   X("Arm overgooien vanuit krabstand","crab","2 x 8","d","Vloer","bd","Als opwarmer. Krabstand: handen achter je, heupen omhoog. Gooi je werparm zo snel mogelijk over je lichaam naar de vloer en houd je romp strak. Je armen moeten altijd sneller zijn dan je benen."),
+   X("Shoulder bump","bump","3 x 5 per kant","d","Vloer","ad","Vanaf je schouder op de vloer jezelf met een korte stoot omhoog duwen naar je handen, heupen hoog. Traint het moment waarop je van schouderhoogte terug op je arm komt.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Supported one arm: lean en worp","supone","4 x 5 per kant","d","Vloer","hd","Eén hand op de vloer, één voet blijft op de grond, het andere been zwaait omhoog. Laat je schouder net buiten je pols vallen en gooi dan je vrije arm naar je heuplijn toe en eroverheen, niet recht opzij. De lean verkort de weg en verdeelt je gewicht, zodat je vangarm niet alles hoeft op te vangen.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6dYSMpRCA0s"]}),
+   X("Straddle swings in handstand","aflean","3 x 6","d","Vloer","ad","In handstand met gespreide benen van links naar rechts zwaaien en je gewicht meenemen van hand naar hand.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Leg swing en reach","airflare","4 x 4 per kant","d","Vloer","ad","Op één arm in handstand: benen zwaaien door en je vrije arm reikt over naar de vloer aan de andere kant. Dit is de worp van de airflare zonder de sprong.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/oqNC7ChQIUI"]}),
+   X("Airflare, enkele op maximale hoogte","airflare","5 x 1","d","Vloer","bd","Eén airflare, zo hoog en strak mogelijk, landen en volledig herstellen. Heupen boven je schouder, armen op slot, heupen opzij uitdraaien vanuit de handstand.",{steps:["Kom in een gespreide handstand met vaart in je draairichting.","Breng je gewicht naar één arm en laat die schouder net buiten je pols vallen. Je heupen blijven hoog.","Zet af en gooi je andere arm naar je heuplijn toe en eroverheen, niet recht opzij, vóórdat je benen gaan zakken.","Vang jezelf op die arm met een gestrekte elleboog en ga direct door naar de volgende."]}),
+   X("Airflares aan één stuk","airflare","4 pogingen","d","Vloer","bd","Je haalt er nu 2. Ga elke poging voor 3. De tweede lukt alleen als je werparm op de grond is voordat je benen zakken. 2 tot 3 minuten rust."),
+   X("Advanced tuck planche, korte holds","adv","4 x 3-5 s","i","Parallettes","an","Met 15 seconden tuck ben je toe aan de volgende vorm. Rug vlak, knieën onder je heupen in plaats van tegen je borst. Stop elke set vóór je vorm breekt. Lukt 3 seconden nog niet, doe ze dan met een lichte band.",{only:[2]}),
+   X("Holds {hold}","{ha}","{hd}","i","Parallettes","an","{hc}"),
+   X("Full planche met band","band","4 x 8-10 s","i","Parallettes, band","an","Een band waarmee je maximaal 15 seconden zou halen. Zelfde hoek als bij de bandtest."),
+   X("Tuck planche press met voetassistentie","tuckpress","4 x 5","d","Vloer","as","Handen naast de knieën, zo weinig mogelijk gewicht op je tenen, zo hoog mogelijk wegduwen, ronde bovenrug. Vanaf niveau 2: voeten helemaal los van de grond."),
+   X("Pseudo planche push-up","ppu","4 x 6-8","d","Vloer of parallettes","as","Lean vasthouden tijdens het zakken, handen eindigen bij je heupen. Verder leunen maakt hem zwaarder."),
+   X("Handstand naar 90 degree hold","ninety","3 x 3-5 s","i","Vloer of parallettes","x","Je bestaande kracht onderhouden. Blijf ruim onder je maximum, dit is geen test."),
+   X("Vanuit knielen afzetten naar straddle planche","kneelpl","4 x 5","d","Vloer","ru","Knielend, handen voor je. Afzetten en de benen gespreid achter je strekken tot een korte straddle planche, terug naar knielen. De houding waarin je uit elke flare aankomt."),
+   X("Straddle L hold","lsit","4 x 10 s","i","Parallettes","x","Zelfde uitvoering als woensdag."),
+   X("Dips","dip","3 x 8-10","d","Dip bars","x","Volledige beweging, rustig tempo."),
+   X("Hollow body raises","hollow","3 x 12","d","Vloer","as","Armen langs de oren maakt hem zwaarder."),
+   X("Planche lean lift-offs","liftoff","3 x 10","d","Parallettes of vloer","wg","Steeds iets verder leunen tot je voeten loskomen, kort vasthouden, terug."),
+   X("Full planche met band, tweede blok","band","4 x 6-8 s","i","Parallettes, band","wg","Een band waarmee je maximaal 15 seconden zou halen. Zelfde hoek als bij de bandtest."),
+   X("Ring support hold, ringen naar buiten gedraaid","rto","4 x 15 s","i","Ringen","x","Armen gestrekt, handpalmen naar voren draaien, schouders omlaag."),
+   X("Scapula push-up met band","scap","3 x 8","d","Vloer, band","as","Band om je bovenrug, uiteinden onder je handen. 1 seconde boven vasthouden."),
+   X("Pseudo planche push-up op lage ringen","ppu","3 x 6","d","Lage ringen","x","Ringen geven neutrale polsen en vragen meer stabiliteit. Blijf 2 herhalingen van falen."),
+   X("Hollow body raises, tweede blok","hollow","3 x 10","d","Vloer","as","")
+  ]},
+ {d:"Za",full:"Zaterdag",c:"pull",type:"Thuis: front lever en powermove-controle",short:"Thuis: trekken + controle",time:"80 min",zone:"Front lever 90 tot 100%, controle 60 tot 70%",
+  intro:"Je enige training vandaag, thuis. Eerst front lever onder de dipbars, daarna tien oefeningen voor controle in je powermoves, met alleen de vloer en een muur of verhoging. Geen flares en geen airflares vandaag.",
+  ex:[
+   X("Lat-activatie","latiso","2 x 10 s","i","Tafel of lage stang","an","Handen op een tafel of stang, armen gestrekt, en 10 seconden hard naar beneden duwen. Je voelt je lats aangaan. Zo zet je de juiste spanning klaar voor de holds."),
+   X("Pogingen in de volgende vorm","flprog","4 x 3-5 s","i","Dipbars","an","Onder de dipbars. Eerst de zware pogingen, nu je fris bent. Vorm mag hier breken. Denk: de stang uit het plafond trekken en naar de grond slaan. 3 tot 5 minuten rust."),
+   X("Front lever hold, huidige vorm","flprog","4 x 6-8 s","i","Dipbars","an","Onder de dipbars hangend, in jouw huidige vorm. Tuck en advanced tuck passen altijd; voor straddle en full moeten de bars hoog genoeg zijn. Ladder: tuck, advanced tuck, straddle, half lay, full. Sla de one-leg over. Houd je een vorm 6 tot 8 seconden schoon, begin dan met pogingen in de volgende. Armen op slot, schouders omlaag en neutraal, bekken achterover gekanteld."),
+   X("Tuck front lever rows","flrow","3 x 6-8","d","Dipbars","ya","In tuck front lever de borst naar de stang trekken, ellebogen tot minstens 90 graden, lichaam blijft horizontaal. De horizontale trekoefening die het meest op de front lever lijkt."),
+   X("Rows onder de dipbars","row","3 x 10","d","Dipbars","x","Lichaam als een plank, borst naar de bars, schouderbladen bewust naar achteren. Tegenwicht voor al het protractiewerk."),
+   X("Front lever lean met één voet","fllean","3 x 8 s","i","Dipbars","ya","Lichaam gestrekt en horizontaal, één voet op de grond die zo weinig mogelijk helpt. Zelfde arm- en schouderhoek als de volledige front lever."),
+   X("Wide arm elevated planche","lean","3 x 10 s","i","Vloer, verhoging","hd","Handen breed, voeten op een verhoging, schouders ver over je handen leunen, armen gestrekt.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Forearm reverse planche","rearsup","3 x 10 s","i","Vloer, muur of verhoging","hd","Op je onderarmen, gezicht omhoog, voeten op de verhoging, heupen omhoog tot je lichaam één lijn is.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Single leg reverse planche","rearkick","3 x 8 s per been","i","Vloer, muur of verhoging","hd","Zelfde houding op de onderarmen, met één been los van de verhoging en omhoog.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Straight arm reverse planche","rearsup","3 x 10 s","i","Vloer, verhoging","hd","Nu op je handen met gestrekte armen, voeten verhoogd, heupen hoog.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Forearm hip turn over","crab","3 x 5 per kant","d","Vloer","hd","Steunend op één onderarm je heupen over laten draaien van de ene kant naar de andere, vrije arm omhoog.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Pike side lifts","sideswing","3 x 6 per kant","d","Vloer","hd","Steun op één hand, lichaam zijwaarts, benen gestrekt bij elkaar. Til je heupen en benen zijwaarts van de grond.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Tuck side lifts","sideswing","3 x 6 per kant","d","Vloer","hd","Zelfde zijwaartse lift, met de knieën opgetrokken. Lichter dan de pike-versie.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Supported straddle planche","str","3 x 10 s","i","Vloer, muur","hd","Voeten gespreid tegen de muur, lichaam horizontaal, armen gestrekt, schouders over je handen.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Supported tuck planche","tuck","3 x 10 s","i","Vloer, muur","hd","Zelfde steun tegen de muur, met de knieën opgetrokken.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]}),
+   X("Bent arm pike holds","ninety","3 x 8 s","i","Vloer","hd","Armen gebogen, heupen boven je hoofd, benen gestrekt in een hoek. Vasthouden zonder door te zakken.",{link:["Bekijk de oefening in de video","https://www.youtube.com/shorts/6pLmzam0brQ"]})
+  ]},
+ {d:"Zo",full:"Zondag",c:"rust",type:"Volledige rust",short:"Rust",time:"",zone:"Niets",
+  intro:"Geen leans, geen sessie. Anton raadt leans op elke dag aan, maar één dag helemaal vrij geeft polsen en pezen ruimte, en je staat maandag uitgerust voor je flares op hoogte.",
+  ex:[]}
+];
+
+DAYS.sort(function(a,b){var o=["Ma","Di","Wo","Do","Vr","Za","Zo"];return o.indexOf(a.d)-o.indexOf(b.d);});
+var state={lv:2,day:(new Date().getDay()+6)%7};
+try{var sv=JSON.parse(localStorage.getItem("planche-schema-3")||"null");if(sv){if(sv.lv>=1&&sv.lv<=4)state.lv=sv.lv;}}catch(e){}
+function save(){try{localStorage.setItem("planche-schema-3",JSON.stringify({lv:state.lv}));}catch(e){}}
+function h(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function fill(s,L){return s.replace("{hold}",L.hold).replace("{next}",L.next).replace("{ha}",L.ha).replace("{na}",L.na).replace("{hd}",L.hd).replace("{hc}",L.hc);}
+
+function renderLevels(){
+ var box=document.getElementById("levels");box.textContent="";
+ LV.forEach(function(L){var b=h("button");b.type="button";b.setAttribute("aria-pressed",String(L.k===state.lv));
+  b.appendChild(h("b",null,L.t));b.appendChild(h("span",null,L.s));
+  b.addEventListener("click",function(){state.lv=L.k;save();renderLevels();renderDay();});box.appendChild(b);});
+}
+function renderWeek(){
+ var box=document.getElementById("week");box.textContent="";
+ DAYS.forEach(function(D,i){var b=h("button");b.type="button";b.style.setProperty("--c","var(--"+D.c+")");
+  b.setAttribute("aria-pressed",String(i===state.day));b.setAttribute("aria-label",D.full+": "+D.type);
+  b.appendChild(h("b",null,D.d));b.appendChild(h("span",null,D.short));
+  b.addEventListener("click",function(){state.day=i;renderWeek();renderDay();});box.appendChild(b);});
+}
+var CYC=11;
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function loadW(){try{var v=JSON.parse(localStorage.getItem("train-week")||"null");if(v&&v.start)return v;}catch(e){}var m=monday(new Date());var v2={start:m.getFullYear()+"-"+(m.getMonth()+1)+"-"+m.getDate(),shift:0};saveW(v2);return v2;}
+function saveW(v){try{localStorage.setItem("train-week",JSON.stringify(v));}catch(e){}}
+var W=loadW();
+function calWeek(){var p=W.start.split("-"),st=new Date(+p[0],+p[1]-1,+p[2]);return Math.floor((monday(new Date())-st)/(7*864e5)+0.5);}
+function weekNo(){var cw=calWeek(),hd=(W.holds||[]).filter(function(x){return x<cw;}).length;return Math.max(1,cw+1+(W.shift||0)-hd);}
+function ctx(){var w=weekNo(),c=Math.floor((w-1)/CYC),p=(w-1)%CYC+1,b,k,lab;
+ if(p<=5){b="kracht";k=p;lab="Krachtblok, week "+p+" van 5";}
+ else if(p===6){b="licht";k=5;lab="Lichte week na het krachtblok";}
+ else if(p<=10){b="skill";k=5;lab="Skillblok, week "+(p-6)+" van 4";}
+ else{b="licht";k=5;lab="Lichte week na het skillblok";}
+ return {w:w,c:c,p:p,b:b,k:k,lab:lab};}
+function cat(x){var n=x.name;
+ if(x.kind==="m"||/^(Warming-up|Lat-activatie|Dagelijkse planche leans)/.test(n))return "fix";
+ if(/^Flare-capaciteit/.test(n))return "cap";
+ if(/airflare/i.test(n)||/^(Handstand: gewicht|Handstand lopen|Arm overgooien)/.test(n))return "air";
+ if(/^(Flare-ingang|Flare naar handstand|Twee cirkels|Afzet met)/.test(n))return "fh";
+ if(/^(Thomas flares op hoogte|Enkele cirkel|Flares met handen|Spindle)/.test(n))return "flare";
+ if(/^(Pogingen|Bandtest)/.test(n))return "max";
+ return "vol";}
+function half(a,mn){return Math.max(mn||1,Math.ceil(a/2));}
+function doseOf(x,L){
+ var base=fill(x.dose,L),c=cat(x),C=ctx();if(c==="fix")return {d:base,base:base};
+ var cut=C.b==="licht"||(C.b==="kracht"&&(c==="max"||c==="fh"||c==="air"))||(C.b==="skill"&&(c==="vol"||c==="cap"));
+ var grow=(c==="vol"||c==="cap");
+ var m=/^(\d+) x (\d+)(?:-(\d+))?(.*)$/.exec(base);
+ if(m){var A=+m[1],B=+m[2],Cc=m[3]?+m[3]:0,rest=m[4],sets=A,reps;
+  if(cut)sets=half(A,c==="max"?2:1);
+  if(rest.charAt(0)==="%"||!grow){reps=m[3]?B+"-"+Cc:""+B;}
+  else if(c==="cap"){reps=""+Math.min(20,B+C.c*5+C.k-1);}
+  else if(Cc){reps=""+Math.min(Cc,B+C.k-1);}
+  else{reps=""+(B+Math.floor((C.k-1)/2));}
+  return {d:sets+" x "+reps+rest,base:base};}
+ m=/^(\d+)(?:-(\d+))? pogingen(.*)$/.exec(base);
+ if(m&&cut){var lo=half(+m[1],2),hi=m[2]?half(+m[2],2):0;return {d:(hi&&hi>lo?lo+"-"+hi:lo)+" pogingen"+m[3],base:base};}
+ return {d:base,base:base};}
+function renderWk(){var C=ctx(),box=document.getElementById("wk");if(!box)return;box.textContent="";
+ box.appendChild(h("b",null,"Week "+C.w+": "+C.lab));
+ var t={kracht:"Volumewerk op volle sets en elke week iets meer. Maximale pogingen, flare naar handstand en airflare op halve sets.",skill:"Maximale pogingen, flare naar handstand en airflare op volle sets. Volumewerk op halve sets.",licht:"Alle sets gehalveerd, zelfde oefeningen. Deze week bouwt niets op; je pezen herstellen."}[C.b];
+ box.appendChild(h("p",null,t+" De app gaat ervan uit dat je vorige week alles haalde."));
+ var r=h("div","wkrow");
+ function bt(label,fn){var b=h("button",null,label);b.type="button";b.addEventListener("click",function(){fn();saveW(W);renderWk();renderDay();});r.appendChild(b);}
+ var cw=calWeek(),held=(W.holds||[]).indexOf(cw)>=0;
+ bt(held?"Herhalen staat aan: tik om uit te zetten":"Niet gehaald: herhaal deze week volgende week",function(){W.holds=W.holds||[];var i=W.holds.indexOf(cw);if(i>=0)W.holds.splice(i,1);else W.holds.push(cw);});
+ bt("Week terug",function(){W.shift=(W.shift||0)-1;});
+ bt("Week vooruit",function(){W.shift=(W.shift||0)+1;});
+ box.appendChild(r);
+ box.appendChild(h("p","base","De week telt vanzelf door op maandag. Cyclus van 11 weken: 5 kracht, 1 licht, 4 skill, 1 licht."));}
+function onLv(x){return !(x.more&&x.more.only)||x.more.only.indexOf(state.lv)>=0;}
+function addRow(box,x,i,L){
+  var row=h("div","ex"),fb=h("div","figbox"),key=fill(x.anim,L);
+  if(key&&A[key]){if(A[key].labels){var cp=h("div","figcap","");mount(fb,key,cp);fb.appendChild(cp);}else mount(fb,key);}else{fb.className="figbox none";fb.textContent="Geen figuur";}
+  var t=h("div","txt");t.appendChild(h("h4",null,(i+1)+". "+fill(x.name,L)));
+  var ds=doseOf(x,L);t.appendChild(h("div","dose",ds.d));if(ds.d!==ds.base)t.appendChild(h("div","base","Basis: "+ds.base));
+  var m=h("div","meta");m.appendChild(h("span","pill",KIND[x.kind]));m.appendChild(h("span","pill",x.gear));m.appendChild(h("span","pill","Bron: "+SRC[x.src]));
+  t.appendChild(m);if(x.cue)t.appendChild(h("div","cue",fill(x.cue,L)));
+  if(x.more&&x.more.steps){var ol=h("ol","steps");x.more.steps.forEach(function(st){ol.appendChild(h("li",null,st));});t.appendChild(ol);}
+  if(x.more&&x.more.link){var lk=h("a","more",x.more.link[0]);lk.href=x.more.link[1];lk.target="_blank";lk.rel="noopener";t.appendChild(lk);}
+  row.appendChild(fb);row.appendChild(t);box.appendChild(row);
+}
+function addPart(box,title,sub){var p=h("div","part");p.appendChild(h("h4",null,title));if(sub)p.appendChild(h("p",null,sub));box.appendChild(p);}
+function renderDay(){
+ var D=DAYS[state.day],L=LV[state.lv-1],box=document.getElementById("day");box.textContent="";
+ box.style.setProperty("--c","var(--"+D.c+")");
+ var eve=D.ex.filter(onLv),dayx=D.day?D.day.ex.filter(onLv):[];
+ var head=h("div","dayhead");head.appendChild(h("h3",null,D.full+": "+D.type));
+ var meta=h("div","meta");meta.appendChild(h("span","pill type",D.type));
+ if(D.day)meta.appendChild(h("span","pill","Thuis "+D.day.time));
+ if(D.time)meta.appendChild(h("span","pill",(D.day?"Avond ":"")+D.time));meta.appendChild(h("span","pill","Intensiteit: "+D.zone));
+ if(eve.length+dayx.length)meta.appendChild(h("span","pill",(eve.length+dayx.length)+" oefeningen"));
+ head.appendChild(meta);head.appendChild(h("p",null,D.intro));
+ if(D.lvl1&&state.lv===1)head.appendChild(h("p","note",D.lvl1));
+ if(D.c==="intens"||D.c==="volume")head.appendChild(h("p","small","Begin de avondsessie met de warming-up van 12 minuten en sluit af met 10 minuten rekken."));
+ var sv=loadT();
+ if(eve.length+dayx.length){var sr=h("div","startrow");
+  function sb(part,label){var b=h("button","startbtn",(sv&&sv.day===state.day&&sv.part===part&&sv.i>0?"Ga verder: ":"Start: ")+label);b.type="button";b.addEventListener("click",function(){startTrain(part,sv&&sv.day===state.day&&sv.part===part?sv:null);});sr.appendChild(b);}
+  if(D.day)sb("day","thuis");
+  sb("eve",D.day?"avond":"training");head.appendChild(sr);}
+ box.appendChild(head);
+ if(D.day){addPart(box,"Overdag: "+D.day.title+", "+D.day.time,D.day.intro);dayx.forEach(function(x,i){addRow(box,x,i,L);});addPart(box,"Avond: "+D.type+", "+D.time,null);}
+ eve.forEach(function(x,i){addRow(box,x,i,L);});
+}
+var WARM=X("Warming-up","wrist","12 min","m","Band","as","De routine uit het blok Warming-up: schouders met band, armcirkels, scapula, spreidzit, polsen en langzame push-ups.");
+var T=null,TIV=null,WL=null,AC=null;
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function loadT(){try{var v=JSON.parse(localStorage.getItem("planche-train")||"null");if(v&&v.date===today())return v;}catch(e){}return null;}
+function saveT(){try{if(T)localStorage.setItem("planche-train",JSON.stringify({day:T.day,part:T.part,i:T.i,sets:T.sets,date:today()}));else localStorage.removeItem("planche-train");}catch(e){}}
+function queue(D,part){var q=(part==="day"?D.day.ex:D.ex).filter(onLv).slice();if(part==="eve"&&(D.c==="intens"||D.c==="volume"||D.c==="flare"))q.unshift(WARM);return q;}
+function holdSec(d){var m=/x\s*(\d+)(?:-(\d+))?\s*s\b/.exec(d);return m?+(m[2]||m[1]):0;}
+function mmss(ms){var t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+":"+("0"+t%60).slice(-2);}
+function beep(fr){try{if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fr;g.gain.value=0.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+0.18);}catch(e){}}
+function startTrain(part,sv){
+ T={day:state.day,part:part,i:sv?sv.i:0,sets:sv?sv.sets:0,rest:0,hold:0};
+ try{var C=window.AudioContext||window.webkitAudioContext;if(C&&!AC)AC=new C();if(AC&&AC.resume)AC.resume();}catch(e){}
+ try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){WL=l;}).catch(function(){});}catch(e){}
+ document.querySelector("main").hidden=true;document.getElementById("train").hidden=false;window.scrollTo(0,0);renderTrain();
+}
+function stopTrain(done){
+ if(TIV){clearInterval(TIV);TIV=null;}try{if(WL){WL.release();WL=null;}}catch(e){}
+ if(done){T=null;saveT();}else saveT();T=null;
+ document.getElementById("train").hidden=true;document.querySelector("main").hidden=false;renderDay();window.scrollTo(0,0);
+}
+function go(n){T.i=n;T.sets=0;T.rest=0;T.hold=0;saveT();window.scrollTo(0,0);renderTrain();}
+function renderTrain(){
+ if(TIV){clearInterval(TIV);TIV=null;}
+ var D=DAYS[T.day],L=LV[state.lv-1],q=queue(D,T.part),box=document.getElementById("train");box.textContent="";
+ var bar=h("div","tbar");bar.appendChild(h("span",null,D.full+(D.day?(T.part==="day"?", thuis":", avond"):"")+" · "+Math.min(T.i+1,q.length)+" van "+q.length));
+ var cl=h("button",null,"Stop");cl.type="button";cl.addEventListener("click",function(){stopTrain(false);});bar.appendChild(cl);box.appendChild(bar);
+ var pr=h("div","tprog"),pi=document.createElement("i");pi.style.width=Math.round(100*Math.min(T.i,q.length)/q.length)+"%";pr.appendChild(pi);box.appendChild(pr);
+ if(T.i>=q.length){
+  box.appendChild(h("h2","tname","Klaar"));box.appendChild(h("p","tcue","Alle "+q.length+" oefeningen van deze sessie zijn gedaan. Sluit af met 10 minuten rekken."));
+  var nv=h("div","tnav"),bk=h("button","tbtn","Terug");bk.type="button";bk.addEventListener("click",function(){go(q.length-1);});
+  var fin=h("button","tnext ready","Afsluiten");fin.type="button";fin.addEventListener("click",function(){stopTrain(true);});nv.appendChild(bk);nv.appendChild(fin);box.appendChild(nv);return;
+ }
+ var x=q[T.i],ds=doseOf(x,L),dose=ds.d,key=fill(x.anim,L),hs=holdSec(dose);
+ var fg=h("div","tfig");if(key&&A[key]){if(A[key].labels){var cp=h("div","figcap","");mount(fg,key,cp);fg.appendChild(cp);}else mount(fg,key);}box.appendChild(fg);
+ box.appendChild(h("h2","tname",fill(x.name,L)));box.appendChild(h("div","tdose",dose));if(ds.d!==ds.base)box.appendChild(h("div","base","Basis: "+ds.base+" · week "+ctx().w));
+ var hb=null;
+ if(hs){var act=h("div","tact");act.style.gridTemplateColumns="1fr";hb=h("button","tbtn"+(T.hold?" run":""),"Start hold-timer: "+hs+" s");hb.type="button";
+  hb.addEventListener("click",function(){if(T.hold){T.hold=0;renderTrain();return;}T.hold=Date.now()+3000;beep(660);renderTrain();});act.appendChild(hb);box.appendChild(act);}
+ var m=h("div","meta");m.appendChild(h("span","pill",KIND[x.kind]));m.appendChild(h("span","pill",x.gear));box.appendChild(m);
+ if(x.cue)box.appendChild(h("div","tcue",fill(x.cue,L)));
+ if(x.more&&x.more.steps){var ol=h("ol","steps");ol.style.fontSize="15px";x.more.steps.forEach(function(st){ol.appendChild(h("li",null,st));});box.appendChild(ol);}
+ var nav=h("div","tnav"),pv=h("button","tbtn","Vorige");pv.type="button";pv.disabled=T.i===0;pv.addEventListener("click",function(){if(T.i>0)go(T.i-1);});
+ var nx=h("button","tnext",T.i===q.length-1?"Klaar":"Volgende");nx.type="button";nx.addEventListener("click",function(){go(T.i+1);});
+ nav.appendChild(pv);nav.appendChild(nx);box.appendChild(nav);
+ var started=false;
+ function upd(){
+  if(!T||!T.hold||!hb)return;var now=Date.now();
+  if(now<T.hold){hb.textContent="Klaarzetten: "+Math.ceil((T.hold-now)/1000);return;}
+  if(!started){started=true;beep(880);}
+  var left=hs*1000-(now-T.hold);
+  if(left<=0){beep(440);T.hold=0;renderTrain();return;}
+  hb.textContent="Houden: "+Math.ceil(left/1000)+" s (tik om te stoppen)";
+ }
+ if(hs){upd();TIV=setInterval(upd,200);}
+}
+renderWk();renderLevels();renderWeek();renderDay();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+mount(document.getElementById("hero"),"prog",document.getElementById("heroCap"));
+Array.prototype.forEach.call(document.querySelectorAll("[data-anim]"),function(b){mount(b,b.getAttribute("data-anim"));});
+if(!still)requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
