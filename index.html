@@ -649,7 +649,7 @@ var CYC=11;
 function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
 function loadW(){try{var v=JSON.parse(localStorage.getItem("train-week")||"null");if(v&&v.start)return v;}catch(e){}var m=monday(new Date());var v2={start:m.getFullYear()+"-"+(m.getMonth()+1)+"-"+m.getDate(),shift:0};saveW(v2);return v2;}
 function saveW(v){try{localStorage.setItem("train-week",JSON.stringify(v));}catch(e){}}
-var W=loadW();
+var W=loadW();(function(){var p=W.start.split("-");if(new Date(+p[0],+p[1]-1,+p[2])<new Date(2026,11,7)){W.start="2026-12-7";saveW(W);}})();
 function calWeek(){var p=W.start.split("-"),st=new Date(+p[0],+p[1]-1,+p[2]);return Math.floor((monday(new Date())-st)/(7*864e5)+0.5);}
 function weekNo(){var cw=calWeek(),hd=(W.holds||[]).filter(function(x){return x<cw;}).length;return Math.max(1,cw+1+(W.shift||0)-hd);}
 function ctx(){var w=weekNo(),c=Math.floor((w-1)/CYC),p=(w-1)%CYC+1,b,k,lab;
