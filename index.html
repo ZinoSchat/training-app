@@ -712,9 +712,8 @@ var DAYS=[
   ]},
  {d:"Vr",full:"Vrijdag",c:"volume",type:"Airflare en planche volume",short:"Airflare + planche",time:"160 min",zone:"50 tot 70%",
   intro:"Je begint met een kort airflareblok nu je fris bent, daarna de planche. Laatste planchesessie van de week. Morgen alleen thuis trekken, daarna rust. Veel kwalitatieve seconden verzamelen. Elke set stopt ruim voor falen, met nette vorm. Het tweede deel is het planche- en ringenwerk dat eerst op een eigen dag stond.",
-  day:{title:"Thuis op de dipbars",time:"15 min",intro:"Kort en licht. Vanavond is de langste sessie van de week, dus stop elke set ruim voor falen.",ex:[
+  day:{title:"Thuis op de dipbars",time:"10 min",intro:"Alleen activeren en een ondersteunde hold. Morgen is je volle front lever-sessie, en de bronnen zeggen: zware holds fris en niet twee dagen achter elkaar.",ex:[
    X("Lat-activatie","latiso","2 x 10 s","i","Tafel of lage stang","an","Zelfde als dinsdag."),
-   X("Front lever hold, huidige vorm","flprog","3 x 6-8 s","i","Dipbars","an","Zelfde als dinsdag, één set minder. Onder de dipbars hangend, in jouw huidige vorm. Schouderbladen omlaag en naar achteren, armen gestrekt, heupen op schouderhoogte."),
    X("Front lever lean met één voet","fllean","3 x 8 s","i","Dipbars","ya","Zelfde als dinsdag. Lichaam gestrekt en horizontaal, één voet op de grond die zo weinig mogelijk helpt. Zelfde arm- en schouderhoek als de volledige front lever.")
   ]},
   ex:[
@@ -961,7 +960,7 @@ function blocks(q){var r=[],l=labs(q);q.forEach(function(x,i){var b=l[i];if(r.le
 function go(n){var q0=queue(DAYS[T.day],T.part),was=T.i;var l0=labs(q0);NEWB=(n<q0.length&&n>was&&(n===0||l0[n]!==l0[n-1]))?l0[n]:"";
  snd(n>=q0.length?"done":NEWB?"block":n<was?"prev":"next");ANIM=true;EDIT=false;T.i=n;T.sets=0;T.rest=0;T.hold=0;saveT();window.scrollTo(0,0);renderTrain();}
 function setsOf(d){var m=/^(\d+)\s*x/.exec(d)||/^(\d+)\s*pogingen/.exec(d);return m?Math.min(10,+m[1]):0;}
-function restSec(x){var c=cat(x);return(c==="max"||c==="fh"||c==="air"||c==="flare")?120:c==="fix"?45:75;}
+function restSec(x){var c=cat(x);return c==="max"?180:(c==="fh"||c==="air"||c==="flare")?120:c==="fix"?45:75;}
 function renderTrain(){
  if(TIV){clearInterval(TIV);TIV=null;}
  var D=DAYS[T.day],L=LV[state.lv-1],q=queue(D,T.part),box=document.getElementById("train");box.textContent="";box.className=(ANIM?"enter":"")+(T.i>=q.length?" done":"");ANIM=false;
