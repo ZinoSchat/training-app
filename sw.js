@@ -1,4 +1,4 @@
-var CACHE="training-v12";
+var CACHE="training-v13";
 var FILES=["./","index.html","manifest.webmanifest","icon-180-v2.png","icon-192-v2.png","icon-512-v2.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
