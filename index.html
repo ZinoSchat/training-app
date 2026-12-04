@@ -397,7 +397,7 @@ background:linear-gradient(rgba(57,208,255,.5) 1px,transparent 1px) 0 0/100% 26p
 .tname{font-size:20px;color:var(--mute)}
 .tdose{font-size:clamp(60px,19vw,84px);line-height:.95}
 button.tdose{background:none;border:0;padding:0;text-align:left;font-family:var(--display);display:block;width:100%}
-.tadj{border:1px solid var(--accent);padding:12px;display:flex;flex-direction:column;gap:10px;background:rgba(57,208,255,.05)}
+.tadj{scroll-margin-top:12px;border:1px solid var(--accent);padding:12px;display:flex;flex-direction:column;gap:10px;background:rgba(57,208,255,.05)}
 .tstep{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:10px}
 .tstep button{height:64px;font:600 34px var(--display);background:none;border:1px solid var(--accent);color:var(--accent)}
 .tstep button:active{background:var(--accent);color:var(--bg)}
@@ -420,6 +420,7 @@ button.tdose{background:none;border:0;padding:0;text-align:left;font-family:var(
 
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #home{display:flex;flex-direction:column;gap:18px}
+.hver{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
 .hbrand{display:flex;justify-content:space-between;font:600 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .hring{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
 .hring svg{width:150px;height:150px;display:block}
@@ -930,9 +931,11 @@ function weekLog(){var m=monday(new Date()),ok={},l=loadLog();for(var i=0;i<7;i+
 function estMin(q,L){var t=0;q.forEach(function(x){var d=doseOf(x,L).d,n=setsOf(d),hs=holdSec(d),mm=/^(\d+) min/.exec(d);t+=mm?+mm[1]*60:n?n*(hs?hs+10:40)+(n-1)*restSec(x)+30:180;});return Math.round(t/300)*5;}
 function setTab(t){state.tab=t;var ch=document.querySelector("main").children;for(var i=0;i<ch.length;i++){var a=ch[i].getAttribute("data-tab");if(a)ch[i].hidden=a!==t;}
  var bs=document.querySelectorAll("#tabs button");for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",String(bs[j].getAttribute("data-t")===t));window.scrollTo(0,0);}
+var VER="14";
 function renderHome(){var box=document.getElementById("home");if(!box)return;box.textContent="";
  var ti=(new Date().getDay()+6)%7,D=DAYS[ti],L=LV[state.lv-1],C=ctx(),nd=new Date();
- var br=h("div","hbrand");br.appendChild(h("span",null,"Flare // Planche"));br.appendChild(h("span",null,D.full+" "+nd.getDate()+"-"+(nd.getMonth()+1)));box.appendChild(br);
+ var br=h("div","hbrand");var vb=h("button","hver","Flare // Planche · v"+VER);vb.type="button";vb.addEventListener("click",function(){if(!navigator.onLine){vb.textContent="Geen internet";return;}vb.textContent="Verversen...";
+  var done=function(){location.reload();};try{caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).then(function(){return navigator.serviceWorker.getRegistration();}).then(function(r){return r?r.unregister():0;}).then(done,done);}catch(e){done();}});br.appendChild(vb);br.appendChild(h("span",null,D.full+" "+nd.getDate()+"-"+(nd.getMonth()+1)));box.appendChild(br);
  var ring=h("div","hring"),svg=el("svg",{viewBox:"0 0 120 120",role:"img","aria-label":"Week "+C.p+" van 11 in de cyclus"});
  var g=el("g",{},svg);for(var i=0;i<CYC;i++){var a0=(i*360/CYC-90+3)*Math.PI/180,a1=((i+1)*360/CYC-90-3)*Math.PI/180,R=50;
   el("path",{d:"M"+(60+R*Math.cos(a0)).toFixed(1)+" "+(60+R*Math.sin(a0)).toFixed(1)+"A"+R+" "+R+" 0 0 1 "+(60+R*Math.cos(a1)).toFixed(1)+" "+(60+R*Math.sin(a1)).toFixed(1),"class":i+1<C.p?"seg1":i+1===C.p?"segc":"seg0"},g);}
@@ -1027,7 +1030,7 @@ function renderTrain(){
   var r1=h("div","tadjrow"),sv=h("button","tbtn save","Opslaan");sv.type="button";sv.addEventListener("click",function(){var n=i1.value.trim(),c=i2.value.trim(),o={};if(n&&n!==fill(x.name,L))o.n=n;if(c!==(x.cue?fill(x.cue,L):""))o.c=c;if(o.n||o.c!=null)TXT[akey(x)]=o;else delete TXT[akey(x)];saveTxt();TEDIT=false;renderTrain();});r1.appendChild(sv);
   var cn=h("button","tbtn","Annuleer");cn.type="button";cn.addEventListener("click",function(){TEDIT=false;renderTrain();});r1.appendChild(cn);te.appendChild(r1);
   if(TXT[akey(x)]){var og=h("button","tbtn","Terug naar originele tekst");og.type="button";og.addEventListener("click",function(){delete TXT[akey(x)];saveTxt();TEDIT=false;renderTrain();});te.appendChild(og);}
-  box.appendChild(te);}
+  box.appendChild(te);setTimeout(function(){try{te.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}},60);}
  var nav=h("div","tnav"),pv=h("button","tbtn","Vorige");pv.type="button";pv.disabled=T.i===0;pv.addEventListener("click",function(){if(T.i>0)go(T.i-1);});
  var nx=h("button","tnext"+(ns&&T.sets>=ns?" ready":""),T.i===q.length-1?"Klaar":"Volgende");nx.type="button";nx.addEventListener("click",function(){go(T.i+1);});
  nav.appendChild(pv);nav.appendChild(nx);box.appendChild(nav);
@@ -1054,7 +1057,10 @@ function renderTrain(){
  var hm=document.createElement("section");hm.id="home";hm.setAttribute("data-tab","nu");mn.insertBefore(hm,mn.firstChild);
  var tb=document.createElement("nav");tb.id="tabs";tb.setAttribute("aria-label","Onderdelen");[["nu","Vandaag"],["week","Week"],["info","Uitleg"]].forEach(function(r){var b=h("button",null,r[1]);b.type="button";b.setAttribute("data-t",r[0]);b.addEventListener("click",function(){setTab(r[0]);});tb.appendChild(b);});mn.appendChild(tb);})();
 renderWk();renderLevels();renderWeek();renderDay();renderHome();setTab("nu");
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller;
+ window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){try{r.update();}catch(e){}}).catch(function(){});});
+ navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!T&&!window.__rl){window.__rl=1;location.reload();}});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});});}
 mount(document.getElementById("hero"),"prog",document.getElementById("heroCap"));
 Array.prototype.forEach.call(document.querySelectorAll("[data-anim]"),function(b){mount(b,b.getAttribute("data-anim"));});
 if(!still)requestAnimationFrame(tick);
